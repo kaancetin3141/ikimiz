@@ -1,0 +1,213 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-playfair), Georgia, serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.875rem;
+  /* Sıcak krem zemin */
+  --background: oklch(0.988 0.006 20);
+  --foreground: oklch(0.25 0.03 15);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.03 15);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0.03 15);
+  /* Gül kurusu ana renk */
+  --primary: oklch(0.586 0.253 17.585);
+  --primary-foreground: oklch(0.985 0.005 20);
+  --secondary: oklch(0.941 0.03 12.627);
+  --secondary-foreground: oklch(0.41 0.159 10.272);
+  --muted: oklch(0.958 0.012 20);
+  --muted-foreground: oklch(0.52 0.03 15);
+  --accent: oklch(0.941 0.03 12.627);
+  --accent-foreground: oklch(0.41 0.159 10.272);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.912 0.02 15);
+  --input: oklch(0.912 0.02 15);
+  --ring: oklch(0.712 0.194 13.428);
+  --chart-1: oklch(0.645 0.246 16.439);
+  --chart-2: oklch(0.712 0.194 13.428);
+  --chart-3: oklch(0.81 0.117 11.638);
+  --chart-4: oklch(0.892 0.058 10.001);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.978 0.008 20);
+  --sidebar-foreground: oklch(0.25 0.03 15);
+  --sidebar-primary: oklch(0.586 0.253 17.585);
+  --sidebar-primary-foreground: oklch(0.985 0.005 20);
+  --sidebar-accent: oklch(0.941 0.03 12.627);
+  --sidebar-accent-foreground: oklch(0.41 0.159 10.272);
+  --sidebar-border: oklch(0.912 0.02 15);
+  --sidebar-ring: oklch(0.712 0.194 13.428);
+}
+
+.dark {
+  /* Sıcak koyu zemin */
+  --background: oklch(0.185 0.015 20);
+  --foreground: oklch(0.95 0.008 20);
+  --card: oklch(0.225 0.018 20);
+  --card-foreground: oklch(0.95 0.008 20);
+  --popover: oklch(0.225 0.018 20);
+  --popover-foreground: oklch(0.95 0.008 20);
+  --primary: oklch(0.645 0.246 16.439);
+  --primary-foreground: oklch(0.985 0.005 20);
+  --secondary: oklch(0.3 0.05 15);
+  --secondary-foreground: oklch(0.95 0.008 20);
+  --muted: oklch(0.26 0.025 20);
+  --muted-foreground: oklch(0.7 0.025 15);
+  --accent: oklch(0.3 0.05 15);
+  --accent-foreground: oklch(0.95 0.008 20);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.712 0.194 13.428);
+  --chart-1: oklch(0.645 0.246 16.439);
+  --chart-2: oklch(0.712 0.194 13.428);
+  --chart-3: oklch(0.81 0.117 11.638);
+  --chart-4: oklch(0.892 0.058 10.001);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.225 0.018 20);
+  --sidebar-foreground: oklch(0.95 0.008 20);
+  --sidebar-primary: oklch(0.645 0.246 16.439);
+  --sidebar-primary-foreground: oklch(0.985 0.005 20);
+  --sidebar-accent: oklch(0.3 0.05 15);
+  --sidebar-accent-foreground: oklch(0.95 0.008 20);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.712 0.194 13.428);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Güvenli alan yardımcıları (iOS çentik/giriş) */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* İnce ve zarif kaydırma çubuğu */
+.scroll-thin::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Yatay filtre çipleri için kaydırma çubuğu gizle */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Kalp desenli arka plan */
+.heart-pattern {
+  background-image: radial-gradient(circle at 20% 30%, oklch(0.941 0.03 12.627 / 0.5) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, oklch(0.892 0.058 10.001 / 0.5) 0 2px, transparent 3px),
+    radial-gradient(circle at 45% 85%, oklch(0.941 0.03 12.627 / 0.4) 0 2px, transparent 3px),
+    radial-gradient(circle at 85% 15%, oklch(0.892 0.058 10.001 / 0.4) 0 2px, transparent 3px);
+  background-size: 120px 120px;
+}
+
+/* ---------- Leaflet harita ---------- */
+
+/* İç katmanların yüksek z-index'i üstteki sabit menüleri ezmesin */
+.leaflet-container {
+  position: relative;
+  z-index: 0;
+  background: var(--muted);
+  font-family: inherit;
+  border-radius: inherit;
+}
+
+/* Koyu temada harita karolarını yumuşat */
+.dark .leaflet-tile {
+  filter: brightness(0.78) saturate(0.85) contrast(0.95);
+}
+
+.dark .leaflet-container {
+  background: #1c2127;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px;
+  background: color-mix(in oklab, var(--background) 75%, transparent);
+  color: var(--muted-foreground);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+}
+.leaflet-popup-content {
+  margin: 10px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.leaflet-bar a {
+  background: var(--background);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+.leaflet-bar a:hover {
+  background: var(--muted);
+}

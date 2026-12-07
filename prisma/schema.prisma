@@ -1,0 +1,266 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  coupleId     String?
+  couple       Couple?  @relation(fields: [coupleId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Couple {
+  id             String          @id @default(cuid())
+  inviteCode     String          @unique
+  startDate      DateTime?
+  users          User[]
+  todos          Todo[]
+  days           ImportantDay[]
+  favoriteDates  FavoriteDate[]
+  doneDates      DoneDate[]
+  quizzes        Quiz[]
+  dailyAnswers   DailyAnswer[]
+  moods          MoodEntry[]
+  notes          LoveNote[]
+  challengeDones ChallengeDone[]
+  wishItems      WishItem[]
+  memories       Memory[]
+  chatMessages   ChatMessage[]
+  locationShares LocationShare[]
+  loveCounters   LoveCounter[]
+  meetings       Meeting[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model Todo {
+  id           String    @id @default(cuid())
+  coupleId     String
+  couple       Couple    @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  title        String
+  note         String?
+  // "yapilacak" | "hayal"
+  list         String    @default("yapilacak")
+  // null = herkes yapabilir, doluysa sadece atanan kişi
+  assignedToId String?
+  isDone       Boolean   @default(false)
+  doneById     String?
+  doneAt       DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model ImportantDay {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  title     String
+  date      DateTime
+  // "kalp" | "pasta" | "yuzuk" | "yildiz" | "hediye" | "ucak" | "muzik" | "gunes"
+  icon      String   @default("kalp")
+  note      String?
+  repeats   Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model FavoriteDate {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  ideaId    String
+  createdAt DateTime @default(now())
+
+  @@unique([coupleId, ideaId])
+}
+
+model DoneDate {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  ideaId    String
+  note      String?
+  doneAt    DateTime @default(now())
+
+  @@unique([coupleId, ideaId])
+}
+
+model Quiz {
+  id        String          @id @default(cuid())
+  coupleId  String
+  couple    Couple          @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  creatorId String
+  // "bekliyor" | "tamamlandi"
+  status    String          @default("bekliyor")
+  score     Int?
+  questions QuizQuestion[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+}
+
+model QuizQuestion {
+  id            String  @id @default(cuid())
+  quizId        String
+  quiz          Quiz    @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  question      String
+  creatorAnswer String
+  guesserAnswer String?
+  isCorrect     Boolean?
+  order         Int     @default(0)
+}
+
+// ---------- Günlük ritüeller ----------
+
+// Günlük soruya verilen cevaplar (gün anahtarı = YYYY-MM-DD)
+model DailyAnswer {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  dayKey    String
+  userId    String
+  answer    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([coupleId, dayKey, userId])
+}
+
+// Günlük ruh hali kaydı
+model MoodEntry {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  dayKey    String
+  userId    String
+  mood      String
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([coupleId, dayKey, userId])
+}
+
+// ---------- Sevgi notları ----------
+
+model LoveNote {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  fromId    String
+  text      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// ---------- Çift görevleri (challenge) ----------
+
+model ChallengeDone {
+  id           String   @id @default(cuid())
+  coupleId     String
+  couple       Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  challengeKey String
+  doneById     String
+  doneAt       DateTime @default(now())
+
+  @@unique([coupleId, challengeKey, doneById])
+}
+
+// ---------- Hediye listesi ----------
+
+model WishItem {
+  id         String   @id @default(cuid())
+  coupleId   String
+  couple     Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  ownerId    String
+  title      String
+  note       String?
+  isBought   Boolean  @default(false)
+  boughtById String?
+  createdAt  DateTime @default(now())
+}
+
+// ---------- Anı defteri ----------
+
+model Memory {
+  id          String   @id @default(cuid())
+  coupleId    String
+  couple      Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  title       String
+  happenedAt  DateTime
+  note        String?
+  // Kullanıcının kendi yüklediği fotoğraf (küçültülmüş data URL); null ise ikon gösterilir
+  image       String?
+  icon        String   @default("kalp")
+  createdById String
+  createdAt   DateTime @default(now())
+}
+
+// ---------- Anlık sohbet ----------
+
+// kind: "text" | "heart" | "kiss" | "hug" | "emoji"
+model ChatMessage {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  fromId    String
+  kind      String   @default("text")
+  text      String?
+  createdAt DateTime @default(now())
+}
+
+// ---------- Konum & durum paylaşımı ----------
+
+// İkinizin son paylaşılan konumu; lat/lng null ise yalnızca durum paylaşılmış
+model LocationShare {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  userId    String
+  lat       Float?
+  lng       Float?
+  accuracy  Float?
+  battery   Int?
+  // "iste" | "evde" | "yolda" | "okul" | "spor" | "kafede" | "alisveris" | "sehirdisi" | "uyuyor"
+  status    String?
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([coupleId, userId])
+}
+
+// ---------- Sevgi sayaçları ----------
+
+// kind: "opucuk" | "sarilma" | "ozlem" — gün anahtarı = YYYY-MM-DD
+model LoveCounter {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  dayKey    String
+  kind      String
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([coupleId, dayKey, kind])
+}
+
+// ---------- Buluşma planı ----------
+
+model Meeting {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  title     String
+  meetingAt DateTime
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

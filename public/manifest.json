@@ -1,0 +1,32 @@
+{
+  "name": "İkimiz — İkinizin Ortak Alanı",
+  "short_name": "İkimiz",
+  "description": "Yapılacaklar listesi, önemli günler, kazı kazı date önerileri, çift oyunları ve şablonlar. Her şey ikiniz için.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fff7f7",
+  "theme_color": "#fb7185",
+  "lang": "tr",
+  "categories": ["lifestyle", "social", "entertainment"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
