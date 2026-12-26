@@ -3,13 +3,10 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/session-user";
 import { COUNTER_KINDS } from "@/lib/content/location";
+import { dayKeyOf } from "@/lib/day";
 import type { CounterData } from "@/lib/app-types";
 
 const KINDS = COUNTER_KINDS.map((c) => c.kind) as [string, ...string[]];
-
-function dayKeyOf(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 // GET: Bugünün sayaçları + tüm zamanların toplamları
 export async function GET() {

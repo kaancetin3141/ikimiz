@@ -8,6 +8,7 @@ import {
   Check,
   Copy,
   Heart,
+  HeartCrack,
   KeyRound,
   LogOut,
   Moon,
@@ -19,6 +20,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "next-themes";
 import { api } from "@/lib/api";
@@ -28,22 +40,21 @@ import { daysSince, formatTR } from "@/lib/dates";
 export function ProfileView() {
   const { toast } = useToast();
   const { resolvedTheme, setTheme } = useTheme();
-  const { me, couple, todos, favorites, doneDates, quizzes, refreshCouple, refreshDays } =
+  const { me, couple, todos, favorites, doneDates, quizzes, refreshCouple, refreshDays, reset, bootstrap } =
     useIkimizStore();
   const [dateValue, setDateValue] = useState(couple?.startDate ? couple.startDate.slice(0, 10) : "");
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
 
   async function saveStartDate() {
-    if (!dateValue) return;
     setSaving(true);
     try {
       await api("/api/couple", {
         method: "PATCH",
-        body: JSON.stringify({ startDate: new Date(dateValue + "T12:00:00").toISOString() }),
+        body: JSON.stringify({ startDate: dateValue ? new Date(dateValue + "T12:00:00").toISOString() : null }),
       });
       await Promise.all([refreshCouple(), refreshDays()]);
-      toast({ title: "Başlangıç tarihi güncellendi" });
+      toast({ title: dateValue ? "Başlangıç tarihi güncellendi" : "Başlangıç tarihi kaldırıldı" });
     } catch (err) {
       toast({
         title: "Kaydedilemedi",
@@ -52,6 +63,21 @@ export function ProfileView() {
       });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function leaveCouple() {
+    try {
+      await api("/api/couple", { method: "DELETE" });
+      reset();
+      await bootstrap();
+      toast({ title: "Eşleşmeden ayrıldın" });
+    } catch (err) {
+      toast({
+        title: "Ayrılamadın",
+        description: err instanceof Error ? err.message : "Tekrar dene.",
+        variant: "destructive",
+      });
     }
   }
 
@@ -133,7 +159,7 @@ export function ProfileView() {
               max={new Date().toISOString().slice(0, 10)}
               aria-label="İlişki başlangıç tarihi"
             />
-            <Button onClick={saveStartDate} disabled={saving || !dateValue} className="shrink-0">
+            <Button onClick={saveStartDate} disabled={saving || (!dateValue && !couple?.startDate)} className="shrink-0">
               {saving ? "..." : "Kaydet"}
             </Button>
           </div>
@@ -160,7 +186,8 @@ export function ProfileView() {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Partnerin kayıt olup bu kodla katıldığında eşleşmeniz tamamlanır.
+              Partnerin kayıt olup bu kodla katıldığında eşleşmeniz tamamlanır. Partnerin de kod
+              ürettiyse aşağıdan eşleşmeden ayrıl ve onun kodunu gir.
             </p>
           </CardContent>
         </Card>
@@ -208,6 +235,29 @@ export function ProfileView() {
               </Button>
             </div>
           </div>
+          <div className="border-t" />
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <button className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/5 transition-colors">
+                <HeartCrack className="h-4 w-4" />
+                Eşleşmeden Ayrıl
+              </button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Eşleşmeden ayrılmak istiyor musun?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {couple?.partner
+                    ? `Ortak anılar, notlar ve sohbet ${couple.partner.name} tarafında kalır, sen artık göremezsin. Konum paylaşımın silinir.`
+                    : "Eşleşmende başka kimse yok. Buraya eklediğin her şey kalıcı olarak silinir."}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+                <AlertDialogAction onClick={leaveCouple}>Ayrıl</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <div className="border-t" />
           <button
             onClick={() => signOut({ callbackUrl: "/" })}

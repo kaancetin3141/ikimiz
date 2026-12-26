@@ -44,11 +44,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     );
   }
 
-  const questionIds = new Set(quiz.questions.map((q) => q.id));
-  for (const a of parsed.data.answers) {
-    if (!questionIds.has(a.questionId)) {
-      return NextResponse.json({ error: "Soru bu teste ait değil" }, { status: 400 });
-    }
+  // Her soru tam bir kez cevaplanmalı, yoksa puan soru sayısını aşabilir
+  const answered = new Set(parsed.data.answers.map((a) => a.questionId));
+  if (
+    parsed.data.answers.length !== quiz.questions.length ||
+    !quiz.questions.every((q) => answered.has(q.id))
+  ) {
+    return NextResponse.json({ error: "Cevaplar testle eşleşmiyor" }, { status: 400 });
   }
 
   const score = parsed.data.answers.filter((a) => a.isCorrect).length;

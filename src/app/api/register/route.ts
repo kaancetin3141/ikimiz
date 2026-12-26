@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
+import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "İsim en az 2 karakter olmalı").max(40, "İsim en fazla 40 karakter olabilir"),
@@ -11,6 +12,9 @@ const registerSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    if (!checkRateLimit(`register:${clientIp(req)}`, 10, 10 * 60_000).allowed) {
+      return NextResponse.json({ error: "Çok fazla deneme. 10 dakika sonra tekrar dene." }, { status: 429 });
+    }
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {
