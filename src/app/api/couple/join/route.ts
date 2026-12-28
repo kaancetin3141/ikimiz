@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/session-user";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const joinSchema = z.object({
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6}$/, "Kod 6 haneli olmalı"),
@@ -13,6 +14,10 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "Giriş yapılmadı" }, { status: 401 });
   if (user.coupleId) {
     return NextResponse.json({ error: "Zaten bir eşleşmen var" }, { status: 400 });
+  }
+
+  if (!checkRateLimit(`join:${user.id}`, 10, 10 * 60_000).allowed) {
+    return NextResponse.json({ error: "Çok fazla deneme. 10 dakika sonra tekrar dene." }, { status: 429 });
   }
 
   const parsed = joinSchema.safeParse(await req.json().catch(() => ({})));
@@ -38,10 +43,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Bu eşleşme zaten tamam, yeni kod isteyin" }, { status: 400 });
   }
 
-  await db.user.update({
-    where: { id: user.id },
-    data: { coupleId: couple.id },
-  });
+  // Koşul yazmayla aynı anda denetlenir: iki kişi aynı kodu aynı anda girerse yalnız biri katılır.
+  const joined = await db.$executeRaw`
+    UPDATE "User" SET "coupleId" = ${couple.id}
+    WHERE "id" = ${user.id} AND "coupleId" IS NULL
+      AND (SELECT COUNT(*) FROM "User" WHERE "coupleId" = ${couple.id}) < 2`;
+  if (joined === 0) {
+    return NextResponse.json({ error: "Bu eşleşme zaten tamam, yeni kod isteyin" }, { status: 400 });
+  }
 
   return NextResponse.json({
     couple: {

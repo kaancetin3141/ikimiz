@@ -3,12 +3,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSessionUser, type SessionUser } from "@/lib/session-user";
 import { DAILY_QUESTIONS } from "@/lib/content/daily";
+import { currentStreak, dayKeyOf, lastDays, longestStreak } from "@/lib/day";
 import type { DailyData, DailyHistoryItem } from "@/lib/app-types";
-
-// Yerel gün anahtarı: YYYY-MM-DD
-function dayKeyOf(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 // Yılın kaçıncı günü (deterministik): soru seçimi iki partner için de birebir aynı olur.
 function dayOfYear(d: Date): number {
@@ -43,31 +39,12 @@ function buildPayload(user: SessionUser, keys: string[], rows: AnswerRow[]): Dai
   const bothDone = hasMine(todayKey) && hasPartner(todayKey);
   const partnerAnswer = bothDone ? partnerOf(todayKey) : null;
 
-  // Seri: bugün cevapladıysa bugünden, cevaplamadıysa dünden geriye doğru ardışık günler
-  const streakOf = (has: (k: string) => boolean): number => {
-    let start = keys.length - 1;
-    if (!has(keys[start])) {
-      start -= 1;
-      if (start < 0 || !has(keys[start])) return 0;
-    }
-    let n = 0;
-    for (let i = start; i >= 0 && has(keys[i]); i--) n += 1;
-    return n;
-  };
-  const myStreak = streakOf(hasMine);
-  const partnerStreak = streakOf(hasPartner);
-
+  const myDays = new Set(rows.filter((r) => r.userId === myId).map((r) => r.dayKey));
+  const partnerDays = new Set(rows.filter((r) => r.userId === partnerId).map((r) => r.dayKey));
+  const myStreak = currentStreak(myDays, todayKey);
+  const partnerStreak = currentStreak(partnerDays, todayKey);
   // İkimizin en iyisi: ikinizin de cevapladığı en uzun ardışık gün dizisi
-  let bestStreak = 0;
-  let run = 0;
-  for (const k of keys) {
-    if (hasMine(k) && hasPartner(k)) {
-      run += 1;
-      if (run > bestStreak) bestStreak = run;
-    } else {
-      run = 0;
-    }
-  }
+  const bestStreak = longestStreak(new Set([...myDays].filter((k) => partnerDays.has(k))));
 
   // Geçmiş: son 7 gün, eskiden yeniye, bugün en sonda.
   // Geçmiş günlerde partner cevabı yalnızca o gün ikisi de yazdıysa dolar.
@@ -94,18 +71,13 @@ function buildPayload(user: SessionUser, keys: string[], rows: AnswerRow[]): Dai
   };
 }
 
-// Ortak yükleyici: son 8 yerel günün cevaplarını çekip payload'ı kurar (GET ve POST aynı şekli döner)
+// Ortak yükleyici: seriler tüm geçmişe baktığı için bütün cevapları çekip payload'ı kurar (GET ve POST aynı şekli döner)
 async function loadPayload(user: SessionUser, coupleId: string): Promise<DailyData> {
-  const now = new Date();
-  const keys: string[] = [];
-  for (let i = 7; i >= 0; i--) {
-    keys.push(dayKeyOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
-  }
   const rows = await db.dailyAnswer.findMany({
-    where: { coupleId, dayKey: { in: keys } },
+    where: { coupleId },
     select: { dayKey: true, userId: true, answer: true },
   });
-  return buildPayload(user, keys, rows);
+  return buildPayload(user, lastDays(8), rows);
 }
 
 // GET: Günün sorusu, seriler ve son 7 günün geçmişi

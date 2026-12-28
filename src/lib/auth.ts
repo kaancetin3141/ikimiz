@@ -2,14 +2,25 @@ import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { db } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
+import { randomBytes } from "crypto";
+import { checkRateLimit } from "@/lib/rate-limit";
 
-// Ortam değişkeni tanımsız kalırsa sabit yedek: secret'in sunucu restartlarında
-// ya da route'lar arasında farklı türetilmesi JWEDecryptionFailed hatasına yol açar.
-const FALLBACK_SECRET = "ikimiz-ortak-alanimiz-v1-sabit-secret";
+// NEXTAUTH_SECRET yoksa süreç başına rastgele üretilir: depo herkese açık olduğu için sabit
+// bir yedek, oturumların taklit edilmesine izin verirdi. Bu durumda yeniden başlatma herkesi
+// çıkışa düşürür. globalThis, route paketleri arasında aynı değerin kullanılmasını sağlar.
+const shared = globalThis as unknown as { ikimizSecret?: string };
+function authSecret(): string {
+  if (process.env.NEXTAUTH_SECRET) return process.env.NEXTAUTH_SECRET;
+  if (!shared.ikimizSecret) {
+    console.warn("NEXTAUTH_SECRET tanımlı değil: yeniden başlatınca herkes çıkışa düşer.");
+    shared.ikimizSecret = randomBytes(32).toString("hex");
+  }
+  return shared.ikimizSecret;
+}
 
 export const authOptions: NextAuthOptions = {
   // Tüm route'larda aynı kalması için açık secret (NEXTAUTH_SECRET)
-  secret: process.env.NEXTAUTH_SECRET || FALLBACK_SECRET,
+  secret: authSecret(),
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 gün
@@ -24,6 +35,7 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
         const email = credentials.email.toLowerCase().trim();
+        if (!checkRateLimit(`login:${email}`, 10, 10 * 60_000).allowed) return null;
         const user = await db.user.findUnique({ where: { email } });
         if (!user) return null;
         if (!verifyPassword(credentials.password, user.passwordHash)) return null;

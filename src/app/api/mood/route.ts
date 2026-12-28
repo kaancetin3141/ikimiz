@@ -3,12 +3,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/session-user";
 import { MOODS } from "@/lib/content/daily";
+import { dayKeyOf, lastDays } from "@/lib/day";
 import type { MoodData, MoodHistoryItem, MoodTodayItem } from "@/lib/app-types";
-
-// Yerel gün anahtarı: YYYY-MM-DD
-function dayKeyOf(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 // GET: Çiftin son 7 yerel günün ruh hali kayıtları
 export async function GET() {
@@ -17,11 +13,7 @@ export async function GET() {
   if (!user.coupleId || !user.couple) return NextResponse.json({ error: "Eşleşmen yok" }, { status: 400 });
   const coupleId = user.coupleId;
 
-  const now = new Date();
-  const keys: string[] = [];
-  for (let i = 6; i >= 0; i--) {
-    keys.push(dayKeyOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
-  }
+  const keys = lastDays(7);
   const todayKey = keys[keys.length - 1];
 
   const rows = await db.moodEntry.findMany({

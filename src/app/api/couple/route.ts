@@ -139,7 +139,9 @@ export async function PATCH(req: Request) {
   const anniversary = await db.importantDay.findFirst({
     where: { coupleId: couple.id, title: "Yıldönümümüz" },
   });
-  if (startDate) {
+  if (!startDate) {
+    if (anniversary) await db.importantDay.delete({ where: { id: anniversary.id } });
+  } else {
     if (anniversary) {
       await db.importantDay.update({
         where: { id: anniversary.id },
@@ -167,4 +169,24 @@ export async function PATCH(req: Request) {
       members: couple.users,
     },
   });
+}
+
+// DELETE: Eşleşmeden ayrıl. Ortak kayıtlar kalan partnerde durur, son kişi ayrılınca silinir.
+export async function DELETE() {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Giriş yapılmadı" }, { status: 401 });
+  const coupleId = user.coupleId;
+  if (!coupleId) return NextResponse.json({ error: "Eşleşmen yok" }, { status: 400 });
+
+  await db.$transaction(async (tx) => {
+    await tx.user.update({ where: { id: user.id }, data: { coupleId: null } });
+    await tx.locationShare.deleteMany({ where: { coupleId, userId: user.id } });
+    if ((await tx.user.count({ where: { coupleId } })) === 0) {
+      await tx.couple.delete({ where: { id: coupleId } });
+    } else {
+      // Ayrılan kişi eski kodla geri giremesin
+      await tx.couple.update({ where: { id: coupleId }, data: { inviteCode: generateInviteCode() } });
+    }
+  });
+  return NextResponse.json({ ok: true });
 }
