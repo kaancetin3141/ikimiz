@@ -12,7 +12,7 @@ import {
   MapPin,
   Navigation,
   Pencil,
-  Plane,
+  Radio,
   RefreshCw,
   Thermometer,
   Trash2,
@@ -20,11 +20,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
 import { useIkimizStore } from "@/lib/store";
 import { STATUSES, statusByKey, weatherByCode } from "@/lib/content/location";
-import { formatDistanceKm, haversineKm, roughTravelMinutes } from "@/lib/geo";
+import { readBattery } from "@/lib/battery";
+import { formatDistanceKm, haversineKm, roughTravelMinutes, speedLabel } from "@/lib/geo";
+import { setLive } from "@/lib/live-device";
+import type { LocationShareData } from "@/lib/app-types";
 import { MapView, type MapPoint } from "@/components/ikimiz/map-view";
 
 // "X dk önce" biçimi
@@ -44,6 +49,20 @@ function BatteryIcon({ level }: { level: number }) {
   if (level <= 75) return <BatteryMedium className="h-4 w-4 text-amber-500" />;
   return <BatteryFull className="h-4 w-4 text-emerald-600" />;
 }
+
+/** Son iki dakikada konum geldiyse canlı sayılır; telefon kapanınca konum gelmez */
+const isFresh = (share: LocationShareData) =>
+  share.fixAt != null && Date.now() - new Date(share.fixAt).getTime() < 2 * 60000;
+
+/** "Canlı · 54 km/sa" ya da "Son konum 12 dk önce" */
+function whereLabel(share: LocationShareData): string | null {
+  if (!share.fixAt) return null;
+  if (!share.live || !isFresh(share)) return `Son konum ${agoLabel(share.fixAt)}`;
+  return share.speedKmh == null ? "Canlı" : `Canlı · ${speedLabel(share.speedKmh)}`;
+}
+
+const seenLabel = (iso: string) =>
+  Date.now() - new Date(iso).getTime() < 2 * 60000 ? "şu an uygulamada" : `uygulamayı en son ${agoLabel(iso)} açtı`;
 
 interface WeatherState {
   temp: number | null;
@@ -70,7 +89,7 @@ export function LocationView() {
   const [refreshing, setRefreshing] = useState(false);
   const [weather, setWeather] = useState<WeatherState>({ temp: null, code: null });
   const [weatherFor, setWeatherFor] = useState<string | null>(null);
-  const [live, setLive] = useState(false);
+  const [savingSetting, setSavingSetting] = useState(false);
   const [, forceTick] = useState(0);
 
   useEffect(() => {
@@ -86,6 +105,17 @@ export function LocationView() {
 
   const mine = location?.mine ?? null;
   const partner = location?.partner ?? null;
+  const settings = location?.settings;
+
+  // Partner canlıyken harita daha sık yenilenir
+  const partnerLive = partner?.live ?? false;
+  useEffect(() => {
+    if (!partnerLive) return;
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") void refreshLocation();
+    }, 10_000);
+    return () => clearInterval(t);
+  }, [partnerLive, refreshLocation]);
 
   const distanceKm = useMemo(() => {
     if (!mine?.lat || !mine?.lng || !partner?.lat || !partner?.lng) return null;
@@ -124,20 +154,6 @@ export function LocationView() {
     };
   }, [partner?.lat, partner?.lng, weatherFor]);
 
-  // Pil bilgisini topla (destekleyen tarayıcılarda)
-  const getBattery = useCallback(async (): Promise<number | null> => {
-    try {
-      const nav = navigator as Navigator & {
-        getBattery?: () => Promise<{ level: number }>;
-      };
-      if (!nav.getBattery) return null;
-      const b = await nav.getBattery();
-      return Math.round(b.level * 100);
-    } catch {
-      return null;
-    }
-  }, []);
-
   const shareGeolocation = useCallback(async () => {
     if (!("geolocation" in navigator)) {
       toast({
@@ -151,7 +167,7 @@ export function LocationView() {
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         try {
-          const battery = await getBattery();
+          const battery = await readBattery();
           await api("/api/location", {
             method: "PUT",
             body: JSON.stringify({
@@ -183,35 +199,49 @@ export function LocationView() {
       },
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
     );
-  }, [getBattery, refreshLocation, toast]);
+  }, [refreshLocation, toast]);
 
-  // Canlı paylaşım: sayfa açıkken 30 saniyede bir güncelle
-  useEffect(() => {
-    if (!live) return;
-    const t = setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      if ("geolocation" in navigator) {
-        navigator.geolocation.getCurrentPosition(async (pos) => {
-          try {
-            const battery = await getBattery();
-            await api("/api/location", {
-              method: "PUT",
-              body: JSON.stringify({
-                lat: pos.coords.latitude,
-                lng: pos.coords.longitude,
-                accuracy: Math.round(pos.coords.accuracy),
-                battery,
-              }),
-            });
-            refreshLocation();
-          } catch {
-            // sessizce geç
-          }
-        }, () => {}, { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 });
-      }
-    }, 30000);
-    return () => clearInterval(t);
-  }, [live, getBattery, refreshLocation]);
+  const live = Boolean(settings?.liveDevice);
+
+  async function toggleLive() {
+    if (!live && !("geolocation" in navigator)) {
+      toast({ title: "Tarayıcın konumu desteklemiyor", variant: "destructive" });
+      return;
+    }
+    setSavingSetting(true);
+    try {
+      await setLive(!live);
+      toast(
+        live
+          ? { title: "Canlı konum duraklatıldı", description: "Son konumun görünmeye devam eder. Silmek için Paylaşımı Durdur." }
+          : { title: "Canlı konumun açık", description: `${partnerName()} konumunu ve hızını görüyor.` }
+      );
+    } catch (err) {
+      toast({
+        title: "Değiştirilemedi",
+        description: err instanceof Error ? err.message : "Tekrar dene.",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingSetting(false);
+    }
+  }
+
+  async function toggleLastSeen(shareLastSeen: boolean) {
+    setSavingSetting(true);
+    try {
+      await api("/api/presence", { method: "PATCH", body: JSON.stringify({ shareLastSeen }) });
+      await refreshLocation();
+    } catch (err) {
+      toast({
+        title: "Değiştirilemedi",
+        description: err instanceof Error ? err.message : "Tekrar dene.",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingSetting(false);
+    }
+  }
 
   async function handlePick(lat: number, lng: number) {
     setPicked({ lat, lng });
@@ -221,7 +251,7 @@ export function LocationView() {
     if (!picked) return;
     setSavingPick(true);
     try {
-      const battery = await getBattery();
+      const battery = await readBattery();
       await api("/api/location", {
         method: "PUT",
         body: JSON.stringify({ lat: picked.lat, lng: picked.lng, battery }),
@@ -295,7 +325,7 @@ export function LocationView() {
         label: "Sen",
         emoji: st?.emoji ?? "❤️",
         color: "#e11d48",
-        popup: `<strong>Sen</strong>${st ? `<br/>${st.emoji} ${st.label}` : ""}${mine.battery != null ? `<br/>🔋 %${mine.battery}` : ""}<br/><small>${agoLabel(mine.updatedAt)}</small>`,
+        popup: `<strong>Sen</strong>${st ? `<br/>${st.emoji} ${st.label}` : ""}${mine.battery != null ? `<br/>🔋 %${mine.battery}` : ""}<br/><small>${whereLabel(mine) ?? ""}</small>`,
       });
     }
     if (partner?.lat != null && partner?.lng != null) {
@@ -307,7 +337,7 @@ export function LocationView() {
         label: partner.name,
         emoji: st?.emoji ?? "💖",
         color: "#db2777",
-        popup: `<strong>${partner.name}</strong>${st ? `<br/>${st.emoji} ${st.label}` : ""}${partner.battery != null ? `<br/>🔋 %${partner.battery}` : ""}<br/><small>${agoLabel(partner.updatedAt)}</small>`,
+        popup: `<strong>${partner.name}</strong>${st ? `<br/>${st.emoji} ${st.label}` : ""}${partner.battery != null ? `<br/>🔋 %${partner.battery}` : ""}<br/><small>${whereLabel(partner) ?? ""}</small>`,
       });
     }
     return arr;
@@ -400,16 +430,6 @@ export function LocationView() {
                 Haritadan Seç
               </Button>
             )}
-            <Button
-              size="sm"
-              variant={live ? "default" : "outline"}
-              onClick={() => setLive((v) => !v)}
-              aria-pressed={live}
-              title="Sayfa açıkken konumun 30 saniyede bir otomatik güncellenir"
-            >
-              <Plane className={`h-4 w-4 ${live ? "rotate-45" : ""} transition-transform`} />
-              {live ? "Canlı paylaşım açık" : "Canlı Paylaş"}
-            </Button>
             {mine && (
               <Button
                 size="sm"
@@ -425,6 +445,43 @@ export function LocationView() {
           </div>
         </Card>
       </motion.div>
+
+      {/* Kendi paylaşım ayarlarım */}
+      <Card>
+        <CardContent className="p-4 sm:p-6 space-y-4">
+          <h2 className="font-display text-lg font-semibold flex items-center gap-2">
+            <Radio className="h-5 w-5 text-primary" />
+            {partnerName()} neyi görsün?
+          </h2>
+          <div className="flex items-start gap-3">
+            <Label htmlFor="live-switch" className="flex-1 flex-col items-start gap-1">
+              Canlı konum ve hız
+              <span className="text-xs font-normal leading-snug text-muted-foreground">
+                İkimiz ekranda açıkken konumun, hızın ve pilin güncellenir. Uygulamayı kapatınca son konumun kalır.
+              </span>
+            </Label>
+            <Switch id="live-switch" checked={live} disabled={!settings || savingSetting} onCheckedChange={toggleLive} />
+          </div>
+          <div className="flex items-start gap-3">
+            <Label htmlFor="seen-switch" className="flex-1 flex-col items-start gap-1">
+              Son görülme
+              <span className="text-xs font-normal leading-snug text-muted-foreground">
+                İkimiz&apos;i en son ne zaman açtığın görünür. Telefonunu ne zaman açtığın değil.
+              </span>
+            </Label>
+            <Switch
+              id="seen-switch"
+              checked={settings?.shareLastSeen ?? false}
+              disabled={!settings || savingSetting}
+              onCheckedChange={toggleLastSeen}
+            />
+          </div>
+          <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
+            İkisini de yalnızca sen açıp kapatabilirsin, partnerin de kendisininkini. Gittiğin yerlerin geçmişi
+            tutulmaz, yalnızca son konumun saklanır.
+          </p>
+        </CardContent>
+      </Card>
 
       {/* Mesafe + hava */}
       {distanceKm != null && (
@@ -508,6 +565,11 @@ export function LocationView() {
             {/* Partnerin durumu */}
             <div className="border-t border-border/60 pt-4 space-y-2.5">
               <p className="text-sm font-medium">{partnerName()} ne yapıyor?</p>
+              {location?.partnerLastSeenAt && (
+                <p className="text-xs text-muted-foreground">
+                  {partnerName()} {seenLabel(location.partnerLastSeenAt)}
+                </p>
+              )}
               {partner ? (
                 <div className="flex items-center gap-3.5 rounded-xl bg-secondary/60 p-3.5">
                   <span className="text-3xl leading-none" aria-hidden="true">
@@ -518,7 +580,7 @@ export function LocationView() {
                       {partner.status ? statusByKey(partner.status)?.label ?? "Bilinmiyor" : "Konum paylaştı"}
                     </p>
                     <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2">
-                      <span>{agoLabel(partner.updatedAt)}</span>
+                      <span>{whereLabel(partner) ?? agoLabel(partner.updatedAt)}</span>
                       {partner.battery != null && (
                         <span className="inline-flex items-center gap-1">
                           <BatteryIcon level={partner.battery} />%{partner.battery}

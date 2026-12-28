@@ -16,6 +16,8 @@ model User {
   couple       Couple?  @relation(fields: [coupleId], references: [id], onDelete: SetNull)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  pushEndpoints PushEndpoint[]
+  presence      Presence?
 }
 
 model Couple {
@@ -263,4 +265,45 @@ model Meeting {
   note      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ---------- Canlı konum & son görülme ----------
+
+// Kişinin kendi açtığı paylaşımlar; hepsi varsayılan olarak kapalıdır.
+model Presence {
+  userId        String    @id
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Canlı konumu gönderen cihaz; null = canlı paylaşım kapalı
+  liveDevice    String?
+  // Son konumun alındığı an ve o andaki hız
+  fixAt         DateTime?
+  speedKmh      Int?
+  shareLastSeen Boolean   @default(false)
+  lastSeenAt    DateTime?
+}
+
+// ---------- Telefon bildirimleri ----------
+
+model PushEndpoint {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// Gönderilmiş özel gün hatırlatmaları (aynı hatırlatma ikinci kez gitmesin)
+model SentReminder {
+  key    String   @id
+  sentAt DateTime @default(now())
+}
+
+// Sunucunun kendi ürettiği ayarlar (bildirim anahtarları)
+model AppSetting {
+  key   String @id
+  value String
 }

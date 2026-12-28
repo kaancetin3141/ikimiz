@@ -25,3 +25,27 @@ export function formatDistanceKm(km: number): string {
 export function roughTravelMinutes(km: number): number {
   return Math.max(1, Math.round((km / 35) * 60));
 }
+
+export interface Fix {
+  lat: number;
+  lng: number;
+  accuracy: number;
+  at: number; // ms
+  speed: number | null; // m/s, telefon bildirmezse null
+}
+
+/** Hız (km/sa): telefon veriyorsa o, vermiyorsa son iki konumdan; güvenilmezse null. */
+export function speedKmh(prev: Fix | null, cur: Fix): number | null {
+  if (cur.speed != null && cur.speed >= 0) return cur.speed * 3.6;
+  if (!prev) return null;
+  const seconds = (cur.at - prev.at) / 1000;
+  if (seconds < 3 || seconds > 120 || prev.accuracy > 50 || cur.accuracy > 50) return null;
+  const km = haversineKm(prev.lat, prev.lng, cur.lat, cur.lng);
+  // GPS oynaması kadar bir fark hareket sayılmaz
+  if (km * 1000 <= Math.max(prev.accuracy, cur.accuracy)) return 0;
+  return (km / seconds) * 3600;
+}
+
+export function speedLabel(kmh: number): string {
+  return kmh < 3 ? "Duruyor" : `${Math.round(kmh)} km/sa`;
+}
