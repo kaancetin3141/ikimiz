@@ -1,5 +1,8 @@
 "use client";
 
+import { escapeHtml } from "@/lib/utils";
+import { Art } from "@/components/ikimiz/art/art";
+import { artSvg } from "@/lib/art/art";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -323,9 +326,9 @@ export function LocationView() {
         lat: mine.lat,
         lng: mine.lng,
         label: "Sen",
-        emoji: st?.emoji ?? "❤️",
+        art: st?.art ?? "kalp",
         color: "#e11d48",
-        popup: `<strong>Sen</strong>${st ? `<br/>${st.emoji} ${st.label}` : ""}${mine.battery != null ? `<br/>🔋 %${mine.battery}` : ""}<br/><small>${whereLabel(mine) ?? ""}</small>`,
+        popup: `<strong>Sen</strong>${st ? `<br/>${artSvg(st.art, 14)} ${st.label}` : ""}${mine.battery != null ? `<br/>Şarj %${mine.battery}` : ""}<br/><small>${whereLabel(mine) ?? ""}</small>`,
       });
     }
     if (partner?.lat != null && partner?.lng != null) {
@@ -335,9 +338,9 @@ export function LocationView() {
         lat: partner.lat,
         lng: partner.lng,
         label: partner.name,
-        emoji: st?.emoji ?? "💖",
+        art: st?.art ?? "kalpler",
         color: "#db2777",
-        popup: `<strong>${partner.name}</strong>${st ? `<br/>${st.emoji} ${st.label}` : ""}${partner.battery != null ? `<br/>🔋 %${partner.battery}` : ""}<br/><small>${whereLabel(partner) ?? ""}</small>`,
+        popup: `<strong>${escapeHtml(partner.name)}</strong>${st ? `<br/>${artSvg(st.art, 14)} ${st.label}` : ""}${partner.battery != null ? `<br/>Şarj %${partner.battery}` : ""}<br/><small>${whereLabel(partner) ?? ""}</small>`,
       });
     }
     return arr;
@@ -508,7 +511,7 @@ export function LocationView() {
                   <p className="text-sm">
                     {partner?.name ?? "Partnerin"} yanında{" "}
                     <span className="font-bold">{Math.round(weather.temp)}°C</span>, {weatherInfo.label}{" "}
-                    {weatherInfo.emoji}
+                    <Art name={weatherInfo.art} />
                   </p>
                 </div>
               )}
@@ -525,7 +528,7 @@ export function LocationView() {
               <h2 className="font-display text-lg font-semibold">Şu An Ne Yapıyorum?</h2>
               {mine?.status && (
                 <Badge variant="outline" className="gap-1">
-                  <span aria-hidden="true">{statusByKey(mine.status)?.emoji}</span>
+                  <span aria-hidden="true"><Art name={statusByKey(mine.status)?.art} /></span>
                   {statusByKey(mine.status)?.label}
                 </Badge>
               )}
@@ -548,7 +551,7 @@ export function LocationView() {
                     }`}
                   >
                     <span className="text-xl leading-none" aria-hidden="true">
-                      {s.emoji}
+                      <Art name={s.art} />
                     </span>
                     <span className="text-[11px] font-medium leading-tight text-center">{s.label}</span>
                   </button>
@@ -573,7 +576,7 @@ export function LocationView() {
               {partner ? (
                 <div className="flex items-center gap-3.5 rounded-xl bg-secondary/60 p-3.5">
                   <span className="text-3xl leading-none" aria-hidden="true">
-                    {partner.status ? statusByKey(partner.status)?.emoji ?? "📍" : "📍"}
+                    <Art name={partner.status ? statusByKey(partner.status)?.art ?? "pin" : "pin"} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold">
@@ -733,7 +736,7 @@ export function MeetingCard() {
         {!editing && meeting && remaining ? (
           remaining === "done" ? (
             <div className="rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 text-white p-5 text-center">
-              <p className="text-3xl" aria-hidden="true">🎉</p>
+              <p className="text-3xl" aria-hidden="true"><Art name="kutlama" /></p>
               <p className="mt-1 font-display text-xl font-bold">Buluşma günü geldi!</p>
               <p className="text-sm text-rose-100 mt-0.5">{meeting.title}</p>
             </div>

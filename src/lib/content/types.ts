@@ -1,6 +1,8 @@
 // "İkimiz" uygulaması statik içerik tip tanımları
 // Tüm içerik bankaları bu tiplere uygun olarak yazılır.
 
+import type { ArtName } from "@/lib/art/art";
+
 export type Budget = "ucretsiz" | "ekonomik" | "orta" | "ozel";
 export type Duration = "kisa" | "orta" | "uzun";
 export type Place = "evde" | "disarida";
@@ -102,10 +104,10 @@ export interface MostLikelyItem {
 // "Ok mu Nok mu?": İlişki sınırları; ikiniz ayrı ayrı ok/nok dersiniz
 export type OkNokCategory = "sevgili" | "evlilik" | "cesur";
 
-export const OKNOK_CATEGORY_LABELS: Record<OkNokCategory, { title: string; emoji: string; desc: string }> = {
-  sevgili: { title: "Sevgili", emoji: "💑", desc: "Sevgililer için kırmızı çizgiler" },
-  evlilik: { title: "Evlilik", emoji: "💍", desc: "Evlilikte affedilmeyecekler" },
-  cesur: { title: "Cesur", emoji: "🔥", desc: "Partnerinin geçmişine bakış" },
+export const OKNOK_CATEGORY_LABELS: Record<OkNokCategory, { title: string; art: ArtName; desc: string }> = {
+  sevgili: { title: "Sevgili", art: "cift", desc: "Sevgililer için kırmızı çizgiler" },
+  evlilik: { title: "Evlilik", art: "yuzuk", desc: "Evlilikte affedilmeyecekler" },
+  cesur: { title: "Cesur", art: "alev", desc: "Partnerinin geçmişine bakış" },
 };
 
 export interface OkNokItem {
@@ -130,12 +132,12 @@ export interface TabooCard {
 // "Sessiz Sinema": Canlandırma kelimeleri
 export type CharadesCategory = "film" | "dizi" | "hayvan" | "meslek" | "eylem";
 
-export const CHARADES_CATEGORY_LABELS: Record<CharadesCategory, { title: string; emoji: string }> = {
-  film: { title: "Filmler", emoji: "🎬" },
-  dizi: { title: "Diziler", emoji: "📺" },
-  hayvan: { title: "Hayvanlar", emoji: "🐘" },
-  meslek: { title: "Meslekler", emoji: "🧑‍⚕️" },
-  eylem: { title: "Eylemler", emoji: "🏃" },
+export const CHARADES_CATEGORY_LABELS: Record<CharadesCategory, { title: string; art: ArtName }> = {
+  film: { title: "Filmler", art: "klaket" },
+  dizi: { title: "Diziler", art: "tv" },
+  hayvan: { title: "Hayvanlar", art: "fil" },
+  meslek: { title: "Meslekler", art: "steteskop" },
+  eylem: { title: "Eylemler", art: "kosu" },
 };
 
 export interface CharadesItem {
@@ -148,7 +150,7 @@ export interface CharadesItem {
 export interface TournamentCategory {
   id: string;
   title: string;
-  emoji: string;
+  art: ArtName;
   items: string[]; // 16 madde
 }
 
@@ -156,7 +158,7 @@ export interface TournamentCategory {
 export interface QuestionDeck {
   id: string;
   title: string;
-  emoji: string;
+  art: ArtName;
   desc: string;
   questions: string[];
 }
@@ -172,7 +174,7 @@ export interface TradeOffItem {
 export interface HangmanCategory {
   id: string;
   title: string;
-  emoji: string;
+  art: ArtName;
   words: string[];
 }
 
@@ -182,7 +184,7 @@ export interface HangmanCategory {
 export interface TolerancePackDef {
   id: string;
   title: string;
-  emoji: string;
+  art: ArtName;
   desc: string;
 }
 
@@ -194,17 +196,17 @@ export interface ToleranceItem {
 
 // "Terleten Sorular" terletme puanı
 export type SweatRating = "rahat" | "terledi" | "sirilsiklam";
-export const SWEAT_RATING_LABELS: Record<SweatRating, { label: string; emoji: string; value: number }> = {
-  rahat: { label: "Rahatladım", emoji: "😌", value: 0 },
-  terledi: { label: "Terledi", emoji: "😅", value: 1 },
-  sirilsiklam: { label: "Sırılsıklam", emoji: "💦", value: 2 },
+export const SWEAT_RATING_LABELS: Record<SweatRating, { label: string; art: ArtName; value: number }> = {
+  rahat: { label: "Rahatladım", art: "yuz-rahat", value: 0 },
+  terledi: { label: "Terledi", art: "yuz-ter", value: 1 },
+  sirilsiklam: { label: "Sırılsıklam", art: "damla", value: 2 },
 };
 
 // "5-4-3-2-1 Sevgili Challenge"
 export interface ChallengeMode {
   id: string;
   title: string;
-  emoji: string;
+  art: ArtName;
   desc: string;
   levels: string[]; // 5,4,3,2,1'e göre istekler
 }
@@ -213,7 +215,7 @@ export interface ChallengeMode {
 export interface DrawCategory {
   id: string;
   title: string;
-  emoji: string;
+  art: ArtName;
   words: string[];
 }
 
@@ -221,7 +223,7 @@ export interface DrawCategory {
 export interface TierCategory {
   id: string;
   title: string;
-  emoji: string;
+  art: ArtName;
   items: string[];
 }
 
@@ -229,7 +231,7 @@ export interface TierCategory {
 export interface GuessPackDef {
   id: string;
   title: string;
-  emoji: string;
+  art: ArtName;
   desc: string;
 }
 
@@ -244,7 +246,7 @@ export interface GuessQuestion {
 export interface TriviaCategory {
   id: string;
   title: string;
-  emoji: string;
+  art: ArtName;
   questions: { q: string; options: string[]; answer: number }[]; // answer: options indeksi
 }
 
@@ -252,7 +254,7 @@ export interface TriviaCategory {
 export interface ZodiacSign {
   id: string;
   name: string;
-  emoji: string;
+  art: ArtName;
   element: "ates" | "toprak" | "hava" | "su";
   traits: string;
 }
@@ -261,7 +263,7 @@ export interface ZodiacSign {
 export interface KnowledgeWorld {
   id: string;
   title: string;
-  emoji: string;
+  art: ArtName;
   desc: string;
   items: string[];
 }

@@ -2,6 +2,7 @@
 
 // Parti oyunları: Yasaklı Kelime, Sessiz Sinema, Şişe Çevirme
 
+import { Art } from "@/components/ikimiz/art/art";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, CircleHelp, Dices, Pause, Play, RotateCcw, Sparkles, VolumeX } from "lucide-react";
@@ -205,7 +206,7 @@ export function YasakliKelimeGame({ onBack }: { onBack: () => void }) {
       {phase === "end" && (
         <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-transparent">
           <CardContent className="p-8 text-center space-y-4">
-            <p className="text-4xl">🗣️</p>
+            <p className="text-4xl"><Art name="konusma" /></p>
             <p className="font-display text-3xl font-bold">
               {score.ok}
               <span className="text-lg text-muted-foreground"> doğru</span>
@@ -294,7 +295,7 @@ export function SessizSinemaGame({ onBack }: { onBack: () => void }) {
                 onClick={() => pickCategory(cat)}
                 className="rounded-2xl border bg-card p-4 text-center hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5"
               >
-                <div className="text-3xl">{meta.emoji}</div>
+                <div className="text-3xl"><Art name={meta.art} /></div>
                 <p className="mt-1.5 text-sm font-semibold">{meta.title}</p>
                 <p className="text-[10px] text-muted-foreground">{count} kelime</p>
               </button>
@@ -388,7 +389,7 @@ export function SessizSinemaGame({ onBack }: { onBack: () => void }) {
       {phase === "end" && (
         <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-transparent">
           <CardContent className="p-8 text-center space-y-3">
-            <p className="text-4xl">🎭</p>
+            <p className="text-4xl"><Art name="maske" /></p>
             <p className="font-display text-3xl font-bold">
               {score.ok}
               <span className="text-lg text-muted-foreground"> kelime canlandırıldı</span>

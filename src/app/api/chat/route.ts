@@ -60,9 +60,9 @@ export async function POST(req: Request) {
   }
 
   const { kind, text } = parsed.data;
-  // emoji/kalp türlerinde metin yoksa türle ilgili simge kullan
+  // Kalp/öpücük/sarılmada metin türün adıdır; ekranda çizimi gösterilir
   const fallback =
-    kind === "heart" ? "❤️" : kind === "kiss" ? "💋" : kind === "hug" ? "🫂" : "💌";
+    kind === "heart" ? "Kalp" : kind === "kiss" ? "Öpücük" : kind === "hug" ? "Sarılma" : "Mesaj";
 
   const message = await db.chatMessage.create({
     data: {

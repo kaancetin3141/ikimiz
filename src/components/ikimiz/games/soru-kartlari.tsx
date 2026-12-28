@@ -1,7 +1,8 @@
 "use client";
 
-// Soru Kartları: 8 deste, sırayla çekilen soru kartları
+// Soru Kartları: sırayla çekilen soru kartları
 
+import { Art } from "@/components/ikimiz/art/art";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeftRight, ChevronRight, Layers } from "lucide-react";
@@ -11,6 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { GameShell, ProgressPill } from "./shared";
 import { useIkimizStore } from "@/lib/store";
 import { SORU_DECKS } from "@/lib/content/games-extra";
+import { EXTRA_DECKS } from "@/lib/content/party-content";
+
+const DECKS = [...SORU_DECKS, ...EXTRA_DECKS];
 
 export function SoruKartlariGame({ onBack }: { onBack: () => void }) {
   const { me, partnerName } = useIkimizStore();
@@ -19,7 +23,7 @@ export function SoruKartlariGame({ onBack }: { onBack: () => void }) {
   const [turn, setTurn] = useState<"me" | "partner">("me");
   const [finished, setFinished] = useState(false);
 
-  const deck = useMemo(() => SORU_DECKS.find((d) => d.id === deckId), [deckId]);
+  const deck = useMemo(() => DECKS.find((d) => d.id === deckId), [deckId]);
 
   function pickDeck(id: string) {
     setDeckId(id);
@@ -42,13 +46,13 @@ export function SoruKartlariGame({ onBack }: { onBack: () => void }) {
     return (
       <GameShell title="Soru Kartları" desc="Bir deste seç; sırayla çekin, dürüstçe cevaplayın. Kaçmak isteyen ceza çeker!" onBack={onBack}>
         <div className="grid gap-3 sm:grid-cols-2">
-          {SORU_DECKS.map((d) => (
+          {DECKS.map((d) => (
             <button
               key={d.id}
               onClick={() => pickDeck(d.id)}
               className="rounded-2xl border bg-card p-5 text-left hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5 flex items-center gap-4"
             >
-              <div className="text-3xl shrink-0">{d.emoji}</div>
+              <div className="text-3xl shrink-0"><Art name={d.art} /></div>
               <div className="min-w-0 flex-1">
                 <h3 className="font-semibold">{d.title}</h3>
                 <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{d.desc}</p>
@@ -70,7 +74,7 @@ export function SoruKartlariGame({ onBack }: { onBack: () => void }) {
         <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-transparent">
           <CardContent className="p-8 text-center space-y-3">
             <Layers className="h-8 w-8 mx-auto text-primary" />
-            <p className="font-display text-2xl font-bold">Deste bitti! 🎉</p>
+            <p className="font-display text-2xl font-bold">Deste bitti!</p>
             <p className="text-sm text-muted-foreground">{deck?.questions.length} sorunun hepsi cevaplandı.</p>
             <div className="flex flex-col sm:flex-row gap-2 justify-center">
               <Button variant="outline" onClick={() => deck && pickDeck(deck.id)}>
@@ -104,7 +108,7 @@ export function SoruKartlariGame({ onBack }: { onBack: () => void }) {
 
           <Card>
             <CardContent className="p-8 sm:p-10 text-center min-h-36 flex flex-col items-center justify-center">
-              <p className="text-3xl mb-3">{deck.emoji}</p>
+              <p className="text-3xl mb-3"><Art name={deck.art} /></p>
               <AnimatePresence mode="wait">
                 <motion.p
                   key={idx}

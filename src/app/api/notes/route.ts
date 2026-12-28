@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     },
   });
 
-  notifyPartner(user, { title: "Yeni sevgi notu 💌", body: `${user.name} sana bir not bıraktı.`, tag: "note", view: "notes" });
+  notifyPartner(user, { title: "Yeni sevgi notu", body: `${user.name} sana bir not bıraktı.`, tag: "note", view: "notes" });
 
   return NextResponse.json({ note }, { status: 201 });
 }

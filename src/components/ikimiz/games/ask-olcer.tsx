@@ -2,6 +2,8 @@
 
 // Aşk Ölçer: İsimlere göre eğlenceli uyum ölçer (Date Point'in "Aşk Hesaplama"sı)
 
+import { Art } from "@/components/ikimiz/art/art";
+import type { ArtName } from "@/lib/art/art";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Heart, HeartPulse, RotateCcw } from "lucide-react";
@@ -20,12 +22,12 @@ function loveScore(a: string, b: string): number {
   return 55 + (h % 44); // 55-98 arası
 }
 
-function scoreMessage(score: number): { title: string; desc: string; emoji: string } {
-  if (score >= 90) return { title: "Kozmik aşk!", desc: "Yıldızlar ikinizi çoktan yazmış.", emoji: "🌌" };
-  if (score >= 80) return { title: "Alev alev!", desc: "Şu an çevredeki sıcaklığı hissediyor musun?", emoji: "🔥" };
-  if (score >= 70) return { title: "Sıcacık", desc: "Eller birbirini bulmuş, kalpler ritim tutuyor.", emoji: "💗" };
-  if (score >= 60) return { title: "Tatlı bir başlangıç", desc: "Biraz daha kahve ve çok daha fazla sohbet.", emoji: "☕" };
-  return { title: "İlginç bir kimya", desc: "Sıradışı çiftler sıradışı hikâyeler yazar.", emoji: "🧪" };
+function scoreMessage(score: number): { title: string; desc: string; art: ArtName } {
+  if (score >= 90) return { title: "Kozmik aşk!", desc: "Yıldızlar ikinizi çoktan yazmış.", art: "galaksi" };
+  if (score >= 80) return { title: "Alev alev!", desc: "Şu an çevredeki sıcaklığı hissediyor musun?", art: "alev" };
+  if (score >= 70) return { title: "Sıcacık", desc: "Eller birbirini bulmuş, kalpler ritim tutuyor.", art: "kalp" };
+  if (score >= 60) return { title: "Tatlı bir başlangıç", desc: "Biraz daha kahve ve çok daha fazla sohbet.", art: "kahve" };
+  return { title: "İlginç bir kimya", desc: "Sıradışı çiftler sıradışı hikâyeler yazar.", art: "deney" };
 }
 
 export function AskOlcerGame({ onBack }: { onBack: () => void }) {
@@ -99,7 +101,7 @@ export function AskOlcerGame({ onBack }: { onBack: () => void }) {
                 transition={{ ease: "easeOut" }}
               />
               <div className="relative space-y-3">
-                <p className="text-4xl">{msg.emoji}</p>
+                <p className="text-4xl"><Art name={msg.art} /></p>
                 <p className="font-display text-6xl font-bold text-primary">
                   {display}
                   <span className="text-2xl text-muted-foreground">%</span>

@@ -3,6 +3,8 @@
 // Tier List İkilisi: Bir kategorideki maddeleri ikiniz ayrı ayrı S-A-B-C-D
 // katmanlarına yerleştirin; uyum yüzdesi ve katman farkları gösterilir.
 
+import { Art } from "@/components/ikimiz/art/art";
+import type { ArtName } from "@/lib/art/art";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
@@ -38,7 +40,7 @@ export function TierListGame({ onBack }: { onBack: () => void }) {
   const [phase, setPhase] = useState<Phase>("pick");
   const [items, setItems] = useState<string[]>([]);
   const [catTitle, setCatTitle] = useState("");
-  const [catEmoji, setCatEmoji] = useState("");
+  const [catArt, setCatArt] = useState<ArtName>("yildiz");
   const [idx, setIdx] = useState(0);
   const [mine, setMine] = useState<Record<string, string>>({});
   const [theirs, setTheirs] = useState<Record<string, string>>({});
@@ -47,7 +49,7 @@ export function TierListGame({ onBack }: { onBack: () => void }) {
     const cat = TIER_CATEGORIES.find((c) => c.id === id);
     if (!cat) return;
     setCatTitle(cat.title);
-    setCatEmoji(cat.emoji);
+    setCatArt(cat.art);
     setItems(shuffle(cat.items));
     setIdx(0);
     setMine({});
@@ -89,7 +91,7 @@ export function TierListGame({ onBack }: { onBack: () => void }) {
               onClick={() => pick(c.id)}
               className="rounded-2xl border bg-card p-5 text-left hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5 flex items-center gap-4"
             >
-              <div className="text-3xl shrink-0">{c.emoji}</div>
+              <div className="text-3xl shrink-0"><Art name={c.art} /></div>
               <div className="min-w-0">
                 <h3 className="font-semibold">{c.title}</h3>
                 <Badge variant="secondary" className="mt-2">{c.items.length} madde</Badge>
@@ -142,7 +144,7 @@ export function TierListGame({ onBack }: { onBack: () => void }) {
 
           <Card>
             <CardContent className="p-8 sm:p-10 text-center min-h-24 flex flex-col items-center justify-center gap-3">
-              <p className="text-xs uppercase tracking-widest text-muted-foreground">{catEmoji} Bu maddeyi hangi katmana koyarsın?</p>
+              <p className="text-xs uppercase tracking-widest text-muted-foreground"><Art name={catArt} /> Bu maddeyi hangi katmana koyarsın?</p>
               <motion.p
                 key={item}
                 initial={{ opacity: 0, y: 10 }}

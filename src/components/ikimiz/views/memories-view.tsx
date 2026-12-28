@@ -27,6 +27,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
+import { compressImage } from "@/lib/compress-image";
 import { useIkimizStore } from "@/lib/store";
 import { formatTR } from "@/lib/dates";
 
@@ -40,23 +41,6 @@ const MEMORY_ICONS: Record<string, { icon: React.ElementType; label: string; cla
   kahve: { icon: Coffee, label: "Kahve", className: "bg-orange-500/10 text-orange-500" },
   yaprak: { icon: Leaf, label: "Yaprak", className: "bg-teal-500/10 text-teal-500" },
 };
-
-// Seçilen fotoğrafı istemcide küçült: en fazla 720px kenar, JPEG %78 kalite
-async function compressImage(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const maxSide = 720;
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-  const w = Math.max(1, Math.round(bitmap.width * scale));
-  const h = Math.max(1, Math.round(bitmap.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Fotoğraf işlenemedi");
-  ctx.drawImage(bitmap, 0, 0, w, h);
-  bitmap.close();
-  return canvas.toDataURL("image/jpeg", 0.78);
-}
 
 export function MemoriesView() {
   const { toast } = useToast();

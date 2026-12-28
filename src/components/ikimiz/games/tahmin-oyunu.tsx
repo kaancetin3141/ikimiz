@@ -3,6 +3,7 @@
 // Cevabını Tahmin Et: Hedef kişi gerçek cevabını gizlice seçer,
 // partneri tahmin eder. Sonunda uyum yüzdesi çıkar. (Date Point: Hangisini Seçer?)
 
+import { Art } from "@/components/ikimiz/art/art";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Percent } from "lucide-react";
@@ -91,7 +92,7 @@ export function TahminOyunu({ onBack }: { onBack: () => void }) {
                 onClick={() => pickPack(p.id)}
                 className="rounded-2xl border bg-card p-5 text-left hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5 flex items-center gap-4"
               >
-                <div className="text-3xl shrink-0">{p.emoji}</div>
+                <div className="text-3xl shrink-0"><Art name={p.art} /></div>
                 <div className="min-w-0">
                   <h3 className="font-semibold">{p.title}</h3>
                   <p className="mt-0.5 text-xs text-muted-foreground">{p.desc}</p>
@@ -145,7 +146,7 @@ export function TahminOyunu({ onBack }: { onBack: () => void }) {
 
           <Card>
             <CardContent className="p-6 sm:p-8 text-center min-h-24 flex flex-col items-center justify-center gap-3">
-              <p className="text-xs uppercase tracking-widest text-muted-foreground">{pack.emoji} Soru</p>
+              <p className="text-xs uppercase tracking-widest text-muted-foreground"><Art name={pack.art} /> Soru</p>
               <AnimatePresence mode="wait">
                 <motion.p
                   key={item.id}
@@ -180,7 +181,7 @@ export function TahminOyunu({ onBack }: { onBack: () => void }) {
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
               <Card className={mine === theirs ? "border-emerald-600/40" : "border-amber-500/50"}>
                 <CardContent className="p-5 text-center space-y-2">
-                  <p className="text-3xl">{mine === theirs ? "🎯" : "🫣"}</p>
+                  <p className="text-3xl"><Art name={mine === theirs ? "hedef" : "yuz-utangac"} /></p>
                   <p className="font-semibold">
                     {mine === theirs ? "Tam isabet!" : "Yanlış tahmin!"}
                   </p>

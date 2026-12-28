@@ -3,6 +3,8 @@
 // Sırrı paylaşan oyunlar: Ok mu Nok mu?, Hiç Olmadım, 10 Üzerinden 10 Ama?
 // Ortak akış: sen cevapla → telefonu geç → partner cevaplasın → karşılaştır.
 
+import type { ArtName } from "@/lib/art/art";
+import { Art } from "@/components/ikimiz/art/art";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, CircleCheck, Star, X } from "lucide-react";
@@ -68,7 +70,7 @@ export function OkNokGame({ onBack }: { onBack: () => void }) {
                 onClick={() => pickCategory(cat)}
                 className="rounded-2xl border bg-card p-5 text-center hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5"
               >
-                <div className="text-3xl">{meta.emoji}</div>
+                <div className="text-3xl"><Art name={meta.art} /></div>
                 <h3 className="mt-2 font-semibold">{meta.title}</h3>
                 <p className="mt-1 text-xs text-muted-foreground">{meta.desc}</p>
                 <Badge variant="secondary" className="mt-2">{count} durum</Badge>
@@ -87,7 +89,7 @@ export function OkNokGame({ onBack }: { onBack: () => void }) {
       {phase === "done" ? (
         <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-transparent">
           <CardContent className="p-8 text-center space-y-3">
-            <div className="text-4xl">{matchCount === deck.length ? "🤝" : "⚡"}</div>
+            <div className="text-4xl"><Art name={matchCount === deck.length ? "tokalasma" : "simsek"} /></div>
             <p className="font-display text-3xl font-bold">
               {matchCount}/{deck.length}
             </p>
@@ -177,7 +179,7 @@ export function OkNokGame({ onBack }: { onBack: () => void }) {
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
               <Card className={mine === theirs ? "border-emerald-600/40" : "border-amber-500/50"}>
                 <CardContent className="p-5 text-center space-y-3">
-                  <p className="text-3xl">{mine === theirs ? "🤝" : "⚡"}</p>
+                  <p className="text-3xl"><Art name={mine === theirs ? "tokalasma" : "simsek"} /></p>
                   <p className="font-semibold">{mine === theirs ? "Aynı fikirdesiniz!" : "Farklı düşünüyorsunuz!"}</p>
                   <div className="flex justify-center gap-3 text-sm">
                     <span className="rounded-full bg-muted px-3 py-1">
@@ -256,11 +258,11 @@ export function HicOlmadimGame({ onBack }: { onBack: () => void }) {
     setBothDid(0);
   }
 
-  const revealText = (() => {
-    if (mine === "yaptim" && theirs === "yaptim") return { emoji: "😈", text: "İkiniz de yapmışsınız!" };
-    if (mine === "yaptim" && theirs === "yapmadim") return { emoji: "👀", text: `Sadece ${me?.name} yapmış!` };
-    if (mine === "yapmadim" && theirs === "yaptim") return { emoji: "👀", text: `Sadece ${partnerName()} yapmış!` };
-    return { emoji: "✨", text: "İkiniz de tertemizsiniz!" };
+  const revealText = ((): { art: ArtName; text: string } => {
+    if (mine === "yaptim" && theirs === "yaptim") return { art: "seytan", text: "İkiniz de yapmışsınız!" };
+    if (mine === "yaptim" && theirs === "yapmadim") return { art: "goz", text: `Sadece ${me?.name} yapmış!` };
+    if (mine === "yapmadim" && theirs === "yaptim") return { art: "goz", text: `Sadece ${partnerName()} yapmış!` };
+    return { art: "parilti", text: "İkiniz de tertemizsiniz!" };
   })();
 
   return (
@@ -268,7 +270,7 @@ export function HicOlmadimGame({ onBack }: { onBack: () => void }) {
       {phase === "done" ? (
         <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-transparent">
           <CardContent className="p-8 text-center space-y-3">
-            <div className="text-4xl">😈</div>
+            <div className="text-4xl"><Art name="seytan" /></div>
             <p className="font-display text-3xl font-bold">{bothDid}</p>
             <p className="text-sm text-muted-foreground">kartta ikiniz de yapmışsınız — bu kaçıncı itiraf, o kadar samimi!</p>
             <Button className="mt-2" onClick={restart}>
@@ -323,7 +325,7 @@ export function HicOlmadimGame({ onBack }: { onBack: () => void }) {
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
               <Card className={mine === theirs ? "border-emerald-600/40" : "border-amber-500/50"}>
                 <CardContent className="p-5 text-center space-y-3">
-                  <p className="text-3xl">{revealText.emoji}</p>
+                  <p className="text-3xl"><Art name={revealText.art} /></p>
                   <p className="font-semibold">{revealText.text}</p>
                   <div className="flex justify-center gap-3 text-sm">
                     <span className="rounded-full bg-muted px-3 py-1">
@@ -393,10 +395,10 @@ export function OnUzerindenGame({ onBack }: { onBack: () => void }) {
     averages.length > 0 ? (averages.reduce((s, a) => s + a, 0) / averages.length).toFixed(1) : null;
 
   function verdictText(v: number) {
-    if (v >= 8) return "Tam not! Bu şart ikinci planda kalır 💚";
-    if (v >= 6) return "Kabul edilebilir ama pazarlık konusu 🤔";
-    if (v >= 4) return "Eh işte, zorlama bir kabul 😬";
-    return "Bu şartla olmaz, masaya geldi bile 💥";
+    if (v >= 8) return "Tam not! Bu şart ikinci planda kalır";
+    if (v >= 6) return "Kabul edilebilir ama pazarlık konusu";
+    if (v >= 4) return "Eh işte, zorlama bir kabul";
+    return "Bu şartla olmaz, masaya geldi bile";
   }
 
   return (

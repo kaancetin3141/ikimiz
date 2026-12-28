@@ -44,7 +44,7 @@ export async function PUT() {
   }
   const sent = await sendPush(user.id, {
     title: "İkimiz",
-    body: "Bildirimler çalışıyor 🎉",
+    body: "Bildirimler çalışıyor.",
     tag: "test",
     view: "profile",
   });

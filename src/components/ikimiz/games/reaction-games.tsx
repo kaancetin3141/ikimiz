@@ -4,6 +4,8 @@
 // Aldatmak mı? Değil mi? — ortak akış:
 // paket seç (varsa) → sen puanla → telefonu geç → partner puanlasın → karşılaştır.
 
+import { Art } from "@/components/ikimiz/art/art";
+import type { ArtName } from "@/lib/art/art";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GameShell, PassScreen, ProgressPill } from "./shared";
@@ -43,8 +45,8 @@ interface RatingCompareConfig {
   slider?: { label: string };
   items: ToleranceItem[];
   packs?: TolerancePackDef[];
-  emojiSame: string;
-  emojiDiff: string;
+  artSame: ArtName;
+  artDiff: ArtName;
   scoreLabel: string;
   verdicts: { min: number; text: string }[];
 }
@@ -159,7 +161,7 @@ export function RatingCompareGame({
                 onClick={() => pickPack(p.id)}
                 className="rounded-2xl border bg-card p-5 text-left hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5 flex items-center gap-4"
               >
-                <div className="text-3xl shrink-0">{p.emoji}</div>
+                <div className="text-3xl shrink-0"><Art name={p.art} /></div>
                 <div className="min-w-0">
                   <h3 className="font-semibold">{p.title}</h3>
                   <p className="mt-0.5 text-xs text-muted-foreground">{p.desc}</p>
@@ -185,7 +187,7 @@ export function RatingCompareGame({
       {phase === "done" ? (
         <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-transparent">
           <CardContent className="p-8 text-center space-y-3">
-            <div className="text-4xl">{matches === deck.length ? "🤝" : "⚡"}</div>
+            <div className="text-4xl"><Art name={matches === deck.length ? "tokalasma" : "simsek"} /></div>
             <p className="font-display text-3xl font-bold">{matches}/{deck.length}</p>
             <p className="text-sm text-muted-foreground">durumda aynı puanı verdiniz</p>
             {avg !== null && (
@@ -294,7 +296,7 @@ export function RatingCompareGame({
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
               <Card className={same ? "border-emerald-600/40" : "border-amber-500/50"}>
                 <CardContent className="p-5 text-center space-y-3">
-                  <p className="text-3xl">{same ? config.emojiSame : config.emojiDiff}</p>
+                  <p className="text-3xl">{same ? config.artSame : config.artDiff}</p>
                   <p className="font-semibold">{same ? "Aynı puanı verdiniz!" : "Puanlar farklı!"}</p>
                   <div className="flex justify-center gap-3 text-sm flex-wrap">
                     <span className="rounded-full bg-muted px-3 py-1">

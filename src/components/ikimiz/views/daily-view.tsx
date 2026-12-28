@@ -1,5 +1,6 @@
 "use client";
 
+import { Art } from "@/components/ikimiz/art/art";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -53,7 +54,7 @@ function MoodRow({ label, values }: { label: string; values: (string | null)[] }
             <div key={`${label}-${i}`} className="flex h-9 items-center justify-center rounded-lg bg-muted/40">
               {mood ? (
                 <span className="text-lg leading-none" title={mood.label}>
-                  {mood.emoji}
+                  <Art name={mood.art} />
                 </span>
               ) : (
                 <span className="text-xs text-muted-foreground">–</span>
@@ -283,7 +284,7 @@ export function DailyView() {
               </h2>
               {myMood ? (
                 <Badge variant="outline" className="gap-1 max-w-[60%] truncate">
-                  <span aria-hidden="true">{moodByKey(myMood.mood)?.emoji}</span>
+                  <span aria-hidden="true"><Art name={moodByKey(myMood.mood)?.art} /></span>
                   <span className="truncate">{moodByKey(myMood.mood)?.label ?? myMood.mood}</span>
                 </Badge>
               ) : null}
@@ -316,7 +317,7 @@ export function DailyView() {
                         }`}
                       >
                         <span className="text-xl leading-none" aria-hidden="true">
-                          {m.emoji}
+                          <Art name={m.art} />
                         </span>
                         <span className="text-[11px] font-medium leading-tight">{m.label}</span>
                       </button>
@@ -335,7 +336,7 @@ export function DailyView() {
                   {partnerMood ? (
                     <div className="flex items-center gap-3.5 rounded-xl bg-secondary/60 p-3.5">
                       <span className="text-3xl leading-none" aria-hidden="true">
-                        {moodByKey(partnerMood.mood)?.emoji ?? "–"}
+                        <Art name={moodByKey(partnerMood.mood)?.art ?? "yuz-duz"} />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold">

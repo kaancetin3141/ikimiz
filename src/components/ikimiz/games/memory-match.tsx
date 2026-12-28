@@ -2,6 +2,8 @@
 
 // Hafıza Eşleştirme: 24 kart, 12 romantik çift — en az hamlede hepsini eşleştirin
 
+import { Art } from "@/components/ikimiz/art/art";
+import type { ArtName } from "@/lib/art/art";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Brain, Heart, MousePointerClick, RotateCcw, Timer, Trophy } from "lucide-react";
@@ -13,36 +15,36 @@ import { cn } from "@/lib/utils";
 
 // ---------- İçerik ----------
 
-const MEMORY_PAIRS: { emoji: string; name: string }[] = [
-  { emoji: "❤️", name: "Kalp" },
-  { emoji: "💋", name: "Öpücük" },
-  { emoji: "🌹", name: "Gül" },
-  { emoji: "🍫", name: "Çikolata" },
-  { emoji: "🎁", name: "Hediye" },
-  { emoji: "💍", name: "Yüzük" },
-  { emoji: "🌙", name: "Ay" },
-  { emoji: "⭐", name: "Yıldız" },
-  { emoji: "🐻", name: "Ayıcık" },
-  { emoji: "☕", name: "Kahve" },
-  { emoji: "🎵", name: "Şarkı" },
-  { emoji: "💕", name: "Kalpler" },
+const MEMORY_PAIRS: { art: ArtName; name: string }[] = [
+  { art: "kalp", name: "Kalp" },
+  { art: "opucuk", name: "Öpücük" },
+  { art: "gul", name: "Gül" },
+  { art: "cikolata", name: "Çikolata" },
+  { art: "hediye", name: "Hediye" },
+  { art: "yuzuk", name: "Yüzük" },
+  { art: "yuz-uyku", name: "Ay" },
+  { art: "yildiz", name: "Yıldız" },
+  { art: "ayicik", name: "Ayıcık" },
+  { art: "kahve", name: "Kahve" },
+  { art: "nota", name: "Şarkı" },
+  { art: "kalpler", name: "Kalpler" },
 ];
 
 const PAIR_COUNT = MEMORY_PAIRS.length;
 const MATCH_SETTLE_MS = 450;
 const FLIP_BACK_MS = 700;
 
-const CELEBRATION_EMOJIS = ["❤️", "💕", "🌹", "💋", "⭐", "💘", "💝", "✨"];
+const CELEBRATION_ART: ArtName[] = ["kalp", "kalpler", "gul", "opucuk", "yildiz", "hediye", "parilti"];
 
-type MemoryCard = { id: number; emoji: string; name: string; matched: boolean };
+type MemoryCard = { id: number; art: ArtName; name: string; matched: boolean };
 
 // ---------- Yardımcılar ----------
 
 function buildDeck(): MemoryCard[] {
   const deck: MemoryCard[] = [];
   MEMORY_PAIRS.forEach((pair, i) => {
-    deck.push({ id: i * 2, emoji: pair.emoji, name: pair.name, matched: false });
-    deck.push({ id: i * 2 + 1, emoji: pair.emoji, name: pair.name, matched: false });
+    deck.push({ id: i * 2, art: pair.art, name: pair.name, matched: false });
+    deck.push({ id: i * 2 + 1, art: pair.art, name: pair.name, matched: false });
   });
   // Fisher-Yates karıştırma
   for (let i = deck.length - 1; i > 0; i--) {
@@ -122,7 +124,7 @@ export function MemoryMatchGame({ onBack }: { onBack: () => void }) {
     setLocked(true);
     const a = cards.find((c) => c.id === next[0]);
     const b = cards.find((c) => c.id === next[1]);
-    if (a && b && a.emoji === b.emoji) {
+    if (a && b && a.art === b.art) {
       compareTimer.current = setTimeout(() => {
         setCards((cs) => cs.map((c) => (next.includes(c.id) ? { ...c, matched: true } : c)));
         setFlipped([]);
@@ -140,7 +142,7 @@ export function MemoryMatchGame({ onBack }: { onBack: () => void }) {
   const celebration = useMemo(() => {
     if (!won) return [];
     return Array.from({ length: 16 }, (_, i) => ({
-      emoji: CELEBRATION_EMOJIS[i % CELEBRATION_EMOJIS.length],
+      art: CELEBRATION_ART[i % CELEBRATION_ART.length],
       left: 6 + Math.random() * 88,
       delay: Math.random() * 2.2,
       duration: 2.6 + Math.random() * 2.2,
@@ -214,7 +216,7 @@ export function MemoryMatchGame({ onBack }: { onBack: () => void }) {
                         card.matched ? "border-emerald-600/50 ring-2 ring-emerald-600/40" : "border-border"
                       )}
                     >
-                      {card.emoji}
+                      <Art name={card.art} />
                     </div>
                   </motion.div>
                 </button>
@@ -244,7 +246,7 @@ export function MemoryMatchGame({ onBack }: { onBack: () => void }) {
                 animate={{ y: -320, x: h.drift, opacity: [0, 1, 1, 0] }}
                 transition={{ duration: h.duration, delay: h.delay, repeat: Infinity, ease: "easeOut" }}
               >
-                {h.emoji}
+                <Art name={h.art} />
               </motion.span>
             ))}
 

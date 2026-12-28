@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CalendarHeart,
+  Compass,
   Gamepad2,
   Gift,
   Home,
@@ -38,6 +39,7 @@ import { DatesView } from "@/components/ikimiz/views/dates-view";
 import { LocationView } from "@/components/ikimiz/views/location-view";
 import { ScratchView } from "@/components/ikimiz/views/scratch-view";
 import { GamesView } from "@/components/ikimiz/views/games-view";
+import { DiscoverView } from "@/components/ikimiz/views/discover-view";
 import { ChatView } from "@/components/ikimiz/views/chat-view";
 import { NotesView } from "@/components/ikimiz/views/notes-view";
 import { ChallengeView } from "@/components/ikimiz/views/challenge-view";
@@ -55,6 +57,7 @@ const NAV_ITEMS: { key: ViewKey; label: string; icon: React.ElementType }[] = [
   { key: "location", label: "Neredesin?", icon: MapPin },
   { key: "scratch", label: "Kazı Kazı", icon: Gift },
   { key: "games", label: "Oyunlar", icon: Gamepad2 },
+  { key: "discover", label: "Keşfet", icon: Compass },
   { key: "chat", label: "Sohbet", icon: MessagesSquare },
   { key: "notes", label: "Sevgi Notları", icon: MailOpen },
   { key: "challenge", label: "Çift Görevleri", icon: Target },
@@ -73,6 +76,7 @@ const VIEW_COMPONENTS: Record<ViewKey, React.ComponentType> = {
   location: LocationView,
   scratch: ScratchView,
   games: GamesView,
+  discover: DiscoverView,
   chat: ChatView,
   notes: NotesView,
   challenge: ChallengeView,
@@ -382,7 +386,7 @@ export function AppShell() {
             <SheetTrigger asChild>
               <button
                 className={`flex flex-col items-center justify-center gap-1 ${
-                  ["daily", "days", "dates", "location", "chat", "notes", "challenge", "wishes", "memories", "templates", "profile"].includes(view)
+                  ["discover", "daily", "days", "dates", "location", "chat", "notes", "challenge", "wishes", "memories", "templates", "profile"].includes(view)
                     ? "text-primary"
                     : "text-muted-foreground"
                 }`}
@@ -405,6 +409,7 @@ export function AppShell() {
                     "daily",
                     "days",
                     "dates",
+                    "discover",
                     "location",
                     "chat",
                     "notes",

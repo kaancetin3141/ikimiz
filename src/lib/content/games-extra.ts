@@ -189,61 +189,61 @@ export const OMU_CATEGORIES: TournamentCategory[] = [
   {
     id: "diziler",
     title: "Türk Dizileri",
-    emoji: "📺",
+    art: "tv",
     items: ["Ezel", "Çukur", "Leyla ile Mecnun", "Gibi", "Behzat Ç", "Yabancı Damat", "Aşk-ı Memnu", "Kardeş Payı", "Kuzey Güney", "İçerde", "Medcezir", "Sıfır Bir", "Kurtlar Vadisi", "Sen Çal Kapımı", "Bir Zamanlar Çukurova", "Halka"],
   },
   {
     id: "filmler",
     title: "Türk Filmleri",
-    emoji: "🎬",
+    art: "klaket",
     items: ["GORA", "A.R.O.G", "Recep İvedik", "Yahşi Batı", "Vizontele", "Babam ve Oğlum", "Issız Adam", "Hababam Sınıfı", "Kolpaçino", "Eyvah Eyvah", "Kabadayı", "Organize İşler", "Celal ile Ceren", "Dede Korkut", "Muhteşem Yüzyıl: Film", "Tosun Paşa"],
   },
   {
     id: "tatlilar",
     title: "Tatlılar",
-    emoji: "🍮",
+    art: "puding",
     items: ["Baklava", "Künefe", "Sütlaç", "Profiterol", "Kazandibi", "Aşure", "Tulumba", "Lokma", "Dondurma", "Mozaik pasta", "Cheesecake", "Browni", "Şekerpare", "Revani", "Kemalpaşa", "Kestane şekeri"],
   },
   {
     id: "kahvalti",
     title: "Kahvaltılıklar",
-    emoji: "🍳",
+    art: "kahvalti",
     items: ["Menemen", "Simit", "Sucuklu yumurta", "Mıhlama", "Gözleme", "Börek", "Poğaça", "Krep", "Omlet", "Pastırma", "Beyaz peynir", "Zeytin", "Reçel", "Bal", "Kaymak", "Sahanda yumurta"],
   },
   {
     id: "sokak",
     title: "Sokak Lezzetleri",
-    emoji: "🥙",
+    art: "durum",
     items: ["Balık ekmek", "Tost", "Kokoreç", "Islak hamburger", "Midye dolma", "Kumpir", "Lahmacun", "Simit", "Mısır", "Kestane", "Çiğ börek", "Adana dürüm", "Döner", "Gözleme", "Çöp şiş", "Pide"],
   },
   {
     id: "sehirler",
     title: "Şehirler",
-    emoji: "🏙️",
+    art: "sehir",
     items: ["İstanbul", "İzmir", "Ankara", "Antalya", "Trabzon", "Nevşehir", "Bodrum", "Gaziantep", "Bursa", "Eskişehir", "Mersin", "Rize", "Şanlıurfa", "Konya", "Adana", "Samsun"],
   },
   {
     id: "tatil",
     title: "Tatil Yerleri",
-    emoji: "🏖️",
+    art: "plaj",
     items: ["Çeşme", "Alaçatı", "Kaş", "Fethiye", "Ölüdeniz", "Datça", "Ayvalık", "Marmaris", "Kuşadası", "Akyaka", "Amasra", "Sapanca", "Assos", "Kaputaş", "Uzungöl", "Kekova"],
   },
   {
     id: "icecekler",
     title: "İçecekler",
-    emoji: "🥤",
+    art: "icecek",
     items: ["Ayran", "Şalgam", "Limonata", "Türk kahvesi", "Çay", "Salep", "Boza", "Kola", "Gazoz", "Şerbet", "Sıcak çikolata", "Smoothie", "Soda", "Maden suyu", "Erik suyu", "Vişne suyu"],
   },
   {
     id: "sarkicilar",
     title: "Türk Şarkıcılar",
-    emoji: "🎤",
+    art: "mikrofon",
     items: ["Sezen Aksu", "Tarkan", "Müslüm Gürses", "İbrahim Tatlıses", "Zeki Müren", "Barış Manço", "Cem Karaca", "Sertab Erener", "Duman", "Mor ve Ötesi", "Sagopa Kajmer", "Ceza", "Ebru Gündeş", "Ajda Pekkan", "Kenan Doğulu", "Simge"],
   },
   {
     id: "mezeler",
     title: "Mezeler",
-    emoji: "🫒",
+    art: "zeytin",
     items: ["Humus", "Haydari", "Acılı ezme", "Şakşuka", "Fava", "Atom", "Pilaki", "Semizotu", "Cacık", "Turşu", "Yaprak sarma", "Patlıcan közleme", "Biber kızartması", "Köpoğlu", "Kısır", "Piyaz"],
   },
 ];
@@ -254,7 +254,7 @@ export const SORU_DECKS: QuestionDeck[] = [
   {
     id: "koseye",
     title: "Köşeye Sıkıştıran Sorular",
-    emoji: "😈",
+    art: "seytan",
     desc: "Kaçmak yok, cevap var.",
     questions: [
       "Zombi salgını çıksa beni terk eder misin? Dürüst ol.",
@@ -276,7 +276,7 @@ export const SORU_DECKS: QuestionDeck[] = [
   {
     id: "gece3",
     title: "Gece 03:00 Soruları",
-    emoji: "🌙",
+    art: "yuz-uyku",
     desc: "Işıklar sönükken konuşulanlar.",
     questions: [
       "Hayatımda benim yerim tam olarak neresi?",
@@ -298,7 +298,7 @@ export const SORU_DECKS: QuestionDeck[] = [
   {
     id: "terleten",
     title: "Terleten Sorular",
-    emoji: "💦",
+    art: "damla",
     desc: "Bir cevaplar, diğeri terletme puanı verir.",
     questions: [
       "Telefonuna bugün biri mesaj attı: 'Görüşür müyüz?' Ben olsam kimden gelmesini isterdin?",
@@ -318,7 +318,7 @@ export const SORU_DECKS: QuestionDeck[] = [
   {
     id: "onbir",
     title: "21 Soru",
-    emoji: "❓",
+    art: "soru",
     desc: "Derinleşen klasik soru akışı.",
     questions: [
       "Mükemmel bir günü tarif etsen nası olurdu?",
@@ -340,7 +340,7 @@ export const SORU_DECKS: QuestionDeck[] = [
   {
     id: "ilkbulusma",
     title: "İlk Buluşma Soruları",
-    emoji: "☕",
+    art: "kahve",
     desc: "Yeniden tanışalım.",
     questions: [
       "Beni ilk gördüğünde ilk aklından geçen şey neydi?",
@@ -360,7 +360,7 @@ export const SORU_DECKS: QuestionDeck[] = [
   {
     id: "utanirmisin",
     title: "Utanır mısın?",
-    emoji: "😳",
+    art: "yuz-utangac",
     desc: "Partnerin bunu yapsa ne olur?",
     questions: [
       "Toplum içinde bana 'seni seviyorum' diye bağırırsa utanır mısın?",
@@ -378,7 +378,7 @@ export const SORU_DECKS: QuestionDeck[] = [
   {
     id: "kanka",
     title: "Masum Kanka mı, Niyeti Bozuk mu?",
-    emoji: "🤨",
+    art: "yuz-dusunen",
     desc: "Partnerin karşı cinsten arkadaşı bunu yapsa...",
     questions: [
       "Gece 01:00'de 'iyi geceler' mesajı atarsa niyeti bozuk mu?",
@@ -396,7 +396,7 @@ export const SORU_DECKS: QuestionDeck[] = [
   {
     id: "yaparmisin",
     title: "Yapar mısın? Yapmaz mısın?",
-    emoji: "💪",
+    art: "kas",
     desc: "Sevgilin için neler yaparsın?",
     questions: [
       "Ağlayan biriyle kalabalık bir mekânda saklanır mısın?",
@@ -438,25 +438,25 @@ export const HANGMAN_CATEGORIES: HangmanCategory[] = [
   {
     id: "hayvanlar",
     title: "Hayvanlar",
-    emoji: "🐘",
+    art: "fil",
     words: ["Zürafa", "Penguen", "Kaplumbağa", "Sincap", "Yunus", "Kertenkele", "Kanguru", "Kirpi", "Yarasa", "Balina", "Tavşan", "Salyangoz", "Baykuş", "Zebra", "Kunduz"],
   },
   {
     id: "sehirler",
     title: "Şehirler",
-    emoji: "🏙️",
+    art: "sehir",
     words: ["Trabzon", "Gaziantep", "Eskişehir", "Bursa", "Rize", "Mersin", "Konya", "Şanlıurfa", "Adana", "Samsun", "Manisa", "Bolu", "Aydın", "Muğla", "Kastamonu"],
   },
   {
     id: "yemekler",
     title: "Yemekler",
-    emoji: "🍲",
+    art: "tencere",
     words: ["Menemen", "Lahmacun", "Baklava", "Künefe", "Dolma", "Mercimek", "Sarma", "Mantı", "Pilav", "Çorba", "Simit", "Börek", "Pilaki", "Kumpir", "Karnıyarık"],
   },
   {
     id: "genel",
     title: "Karışık",
-    emoji: "🎲",
+    art: "zar",
     words: ["Uçurtma", "Şemsiye", "Kütüphane", "Hamam", "Tren", "Konser", "Müze", "Piknik", "Tatil", "Balkon", "Sınav", "Bahçe", "Fener", "Rüya", "Deniz"],
   },
 ];

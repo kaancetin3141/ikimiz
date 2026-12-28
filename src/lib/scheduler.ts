@@ -27,7 +27,7 @@ export async function scanDayReminders(now = new Date()): Promise<number> {
     for (const { id: userId } of users.get(day.id) ?? []) {
       const key = `${day.id}:${target}:${today}:${userId}`;
       if (await db.sentReminder.findUnique({ where: { key } })) continue;
-      const reached = await sendPush(userId, { title: "Özel gününüz yaklaşıyor 💝", body, tag: `day-${day.id}`, view: "days" });
+      const reached = await sendPush(userId, { title: "Özel gününüz yaklaşıyor", body, tag: `day-${day.id}`, view: "days" });
       if (reached === 0) continue; // ulaşmadıysa sonraki turda yeniden denenir
       await db.sentReminder.create({ data: { key } });
       sent += 1;

@@ -2,6 +2,8 @@
 
 // Anlık sohbet: partnerinle mesajlaş (Between tarzı kalp bültenleriyle)
 
+import { Art } from "@/components/ikimiz/art/art";
+import type { ArtName } from "@/lib/art/art";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Heart, Loader2, MessagesSquare, Send, Smile, Trash2 } from "lucide-react";
@@ -14,10 +16,10 @@ import { useIkimizStore } from "@/lib/store";
 import type { ChatMessageData } from "@/lib/app-types";
 
 // Hızlı tepki butonları
-const QUICK_REACTIONS: { kind: string; emoji: string; label: string }[] = [
-  { kind: "heart", emoji: "❤️", label: "Kalp gönder" },
-  { kind: "kiss", emoji: "💋", label: "Öpücük gönder" },
-  { kind: "hug", emoji: "🫂", label: "Sarılma gönder" },
+const QUICK_REACTIONS: { kind: string; art: ArtName; label: string }[] = [
+  { kind: "heart", art: "kalp", label: "Kalp gönder" },
+  { kind: "kiss", art: "opucuk", label: "Öpücük gönder" },
+  { kind: "hug", art: "sarilma", label: "Sarılma gönder" },
 ];
 
 const SUGGESTIONS = [
@@ -60,7 +62,8 @@ function MessageBubble({
   onDelete: (id: string) => void;
   busy: boolean;
 }) {
-  const isBigEmoji =
+  const reaction = QUICK_REACTIONS.find((r) => r.kind === message.kind);
+  const isBig =
     message.kind !== "text" ||
     (message.text != null &&
       message.text.length <= 4 &&
@@ -88,26 +91,26 @@ function MessageBubble({
       )}
       <div
         className={`group max-w-[78%] sm:max-w-[64%] ${
-          isBigEmoji
+          isBig
             ? "rounded-2xl px-2 py-1"
             : isOwn
               ? "rounded-2xl rounded-br-md bg-primary text-primary-foreground px-3.5 py-2"
               : "rounded-2xl rounded-bl-md bg-muted px-3.5 py-2"
         }`}
       >
-        {!isOwn && !isBigEmoji && (
+        {!isOwn && !isBig && (
           <p className="text-[10px] font-semibold text-primary mb-0.5">{senderLabel}</p>
         )}
-        {isBigEmoji ? (
+        {isBig ? (
           <p className="text-4xl leading-none py-0.5" role="img">
-            {message.text}
+            {reaction ? <Art name={reaction.art} title={reaction.label} /> : message.text}
           </p>
         ) : (
           <p className="text-sm leading-snug whitespace-pre-wrap break-words">{message.text}</p>
         )}
         <p
           className={`mt-0.5 text-[10px] ${
-            isOwn && !isBigEmoji ? "text-primary-foreground/70" : "text-muted-foreground"
+            isOwn && !isBig ? "text-primary-foreground/70" : "text-muted-foreground"
           }`}
         >
           {timeLabel(message.createdAt)}
@@ -300,7 +303,7 @@ export function ChatView() {
                   aria-label={r.label}
                   title={r.label}
                 >
-                  {r.emoji}
+                  <Art name={r.art} />
                 </Button>
               ))}
             </div>

@@ -215,6 +215,7 @@ export type ViewKey =
   | "location"
   | "scratch"
   | "games"
+  | "discover"
   | "chat"
   | "notes"
   | "challenge"

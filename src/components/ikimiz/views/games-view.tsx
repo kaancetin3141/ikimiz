@@ -2,47 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Angry,
-  ArrowLeft,
-  ArrowUpDown,
-  Ban,
-  Brain,
-  Check,
-  CircleCheck,
-  Clock,
-  Dices,
-  Droplets,
-  Flame,
-  Gamepad2,
-  Ghost,
-  Glasses,
-  HeartCrack,
-  HeartPulse,
-  HelpCircle,
-  Heart,
-  Layers,
-  ListOrdered,
-  Loader2,
-  MessageCircleQuestion,
-  Mic,
-  Orbit,
-  Paintbrush,
-  Percent,
-  Puzzle,
-  RefreshCw,
-  Scale,
-  Send,
-  Sparkles,
-  Star,
-  Swords,
-  Thermometer,
-  Timer,
-  Trophy,
-  Users,
-  VideoOff,
-  Wine,
-} from "lucide-react";
+import { ArrowLeft, Check, Clock, Dices, HelpCircle, Heart, Loader2, MessageCircleQuestion, RefreshCw, Scale, Send, Sparkles, Trophy, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -65,7 +25,7 @@ import { AsmacaGame, SicakSogukGame, KorSiralamaGame } from "@/components/ikimiz
 import { OmuGame } from "@/components/ikimiz/games/o-mu-bu-mu";
 import { SoruKartlariGame } from "@/components/ikimiz/games/soru-kartlari";
 import { AskOlcerGame } from "@/components/ikimiz/games/ask-olcer";
-import { SinirKriziGame, KacKizarsinGame, UtanirmisinGame, AldatmakGame } from "@/components/ikimiz/games/tolerance-games";
+import { AldatmakGame, KacKizarsinGame, MasumKankaGame, SinirKriziGame, UtanirmisinGame, YaparMisinGame } from "@/components/ikimiz/games/tolerance-games";
 import { TerletenGame } from "@/components/ikimiz/games/terleten-game";
 import { Challenge54321Game, BilmeceGame } from "@/components/ikimiz/games/challenge-games";
 import { CizBakalimGame } from "@/components/ikimiz/games/draw-game";
@@ -74,6 +34,15 @@ import { TierListGame } from "@/components/ikimiz/games/tier-list";
 import { BurcUyumuGame } from "@/components/ikimiz/games/burc-uyumu";
 import { TahminOyunu } from "@/components/ikimiz/games/tahmin-oyunu";
 import { MemoryMatchGame } from "@/components/ikimiz/games/memory-match";
+import { Art } from "@/components/ikimiz/art/art";
+import { CekilisGame, FutbolcuImposterGame, ImposterGame, TombalaGame, VampirGame } from "@/components/ikimiz/games/group-games";
+import { AktarmaGame, SudokuGame } from "@/components/ikimiz/games/logic-games";
+import { FutbolGame, GozKarariGame, HangisiDahaGame, HarfTuruGame, KacDogumluGame, MuzikQuizGame, NeredeyimGame } from "@/components/ikimiz/games/solo-games";
+import { PLAY_MENU, PlayGame } from "@/components/ikimiz/play/games";
+import type { ArtName } from "@/lib/art/art";
+import { PLAY_GAMES } from "@/lib/play/registry";
+import type { PlaySummary } from "@/lib/play/session";
+import { plain } from "@/lib/play/types";
 import { XoxGame } from "@/components/ikimiz/games/xox";
 
 // ---------- Yardımcılar ----------
@@ -766,320 +735,135 @@ function WouldYouRatherGame({ onBack }: { onBack: () => void }) {
 
 // ---------- Ana görünüm ----------
 
-const GAMES = [
-  // Klasikler
-  {
-    key: "quiz",
-    title: "Beni Tanı Testi",
-    desc: "Cevapla, partnerin tahmin etsin. Cevaplar gizli kalır.",
-    icon: MessageCircleQuestion,
-    className: "bg-rose-500/10 text-rose-500",
-    section: "Klasikler",
-  },
-  {
-    key: "xox",
-    title: "XOX",
-    desc: "Klasik üç taş: ikinize karşı ya da bilgisayara karşı oyna.",
-    icon: Swords,
-    className: "bg-rose-500/10 text-rose-500",
-    section: "Klasikler",
-  },
-  {
-    key: "truth-dare",
-    title: "Doğruluk mu Cesaret mi?",
-    desc: "Seviyeni seç: hafif, orta veya cesur.",
-    icon: Sparkles,
-    className: "bg-amber-500/10 text-amber-600",
-    section: "Klasikler",
-  },
-  {
-    key: "wyr",
-    title: "Hangisini Seçerdin?",
-    desc: "Zor ikilemler, uzun sohbetler.",
-    icon: Scale,
-    className: "bg-violet-500/10 text-violet-500",
-    section: "Klasikler",
-  },
-  {
-    key: "most-likely",
-    title: "İkimizden Hangisi?",
-    desc: "Komik sorular, samimi itiraflar.",
-    icon: Users,
-    className: "bg-emerald-500/10 text-emerald-600",
-    section: "Klasikler",
-  },
-  // İtiraf & Sınır
-  {
-    key: "oknok",
-    title: "Ok mu Nok mu?",
-    desc: "İlişki sınırları: ikiniz ayrı ayrı karar verin, farklı düştüğünüzde sohbet başlar.",
-    icon: CircleCheck,
-    className: "bg-teal-500/10 text-teal-600",
-    section: "İtiraf & Sınır",
-  },
-  {
-    key: "hic",
-    title: "Hiç Olmadım",
-    desc: "İtiraf kartları: yaptım mı, yapmadım mı? Karşılaştır ve konuş.",
-    icon: Ban,
-    className: "bg-orange-500/10 text-orange-600",
-    section: "İtiraf & Sınır",
-  },
-  {
-    key: "kart",
-    title: "Soru Kartları",
-    desc: "8 özel deste: Gece 03:00, Köşeye Sıkıştıran, Terleten ve dahası.",
-    icon: Layers,
-    className: "bg-pink-500/10 text-pink-600",
-    section: "İtiraf & Sınır",
-  },
-  {
-    key: "puan",
-    title: "10 Üzerinden 10 Ama?",
-    desc: "Viral trend: ideal partner ama bir şartla. İkiniz puan verin.",
-    icon: Star,
-    className: "bg-yellow-500/10 text-yellow-600",
-    section: "İtiraf & Sınır",
-  },
-  // Parti & Tahmin
-  {
-    key: "yasakli",
-    title: "Yasaklı Kelime",
-    desc: "Yasak kelimeleri söylemeden anlat! 60 saniye, bol kahkaha.",
-    icon: Mic,
-    className: "bg-red-500/10 text-red-600",
-    section: "Parti & Tahmin",
-  },
-  {
-    key: "sessiz",
-    title: "Sessiz Sinema",
-    desc: "Filmi söylemeden canlandır, partnerin tahmin etsin.",
-    icon: VideoOff,
-    className: "bg-slate-500/10 text-slate-600",
-    section: "Parti & Tahmin",
-  },
-  {
-    key: "sise",
-    title: "Şişe Çevirme",
-    desc: "Şişeyi çevir; kime gelirse doğruluk ya da cesaret çeker.",
-    icon: Wine,
-    className: "bg-fuchsia-500/10 text-fuchsia-600",
-    section: "Parti & Tahmin",
-  },
-  {
-    key: "omu",
-    title: "O mu Bu mu?",
-    desc: "16 seçenek, tek şampiyon. 10 kategori turnuvası — tartışma garantili.",
-    icon: Swords,
-    className: "bg-lime-500/10 text-lime-600",
-    section: "Parti & Tahmin",
-  },
-  // Beceri & Eğlence
-  {
-    key: "asmaca",
-    title: "Asmaca",
-    desc: "Kelimeyi harf harf tahmin et, altı yanlışta kalp biter!",
-    icon: Puzzle,
-    className: "bg-indigo-500/10 text-indigo-500",
-    section: "Beceri & Eğlence",
-  },
-  {
-    key: "sicak",
-    title: "Sıcak Soğuk",
-    desc: "Gizli sayıyı 8 tahminde bul; sıcak mı soğuk mu diye yol gösterir.",
-    icon: Thermometer,
-    className: "bg-cyan-500/10 text-cyan-600",
-    section: "Beceri & Eğlence",
-  },
-  {
-    key: "sort",
-    title: "Kör Sıralama",
-    desc: "Gelen sayıları görmeden küçükten büyüğe diz! Tek kişilik refleks oyunu.",
-    icon: ArrowUpDown,
-    className: "bg-emerald-500/10 text-emerald-600",
-    section: "Beceri & Eğlence",
-  },
-  {
-    key: "ask",
-    title: "Aşk Ölçer",
-    desc: "İsimlerinize göre eğlenceli kimya ölçer. Sonuçlar tartışmalı olabilir.",
-    icon: HeartPulse,
-    className: "bg-rose-500/10 text-rose-500",
-    section: "Beceri & Eğlence",
-  },
-  {
-    key: "ciz",
-    title: "Çiz Bakalım",
-    desc: "Parmağınla çiz, partnerin yazarak tahmin etsin. 60 saniye, bol dağınık çizgi!",
-    icon: Paintbrush,
-    className: "bg-orange-500/10 text-orange-600",
-    section: "Beceri & Eğlence",
-  },
-  {
-    key: "tier",
-    title: "Tier List İkilisi",
-    desc: "Maddeleri S'den D'ye sıralayın; uyum yüzdeniz karşınızda.",
-    icon: ListOrdered,
-    className: "bg-purple-500/10 text-purple-600",
-    section: "Beceri & Eğlence",
-  },
-  {
-    key: "hafiza",
-    title: "Hafıza Eşleştirme",
-    desc: "Kalpli kartları çevir, eşleri bul. En az hamlede bitiren kazanır!",
-    icon: Layers,
-    className: "bg-violet-500/10 text-violet-500",
-    section: "Beceri & Eğlence",
-  },
-  // Kıskançlık & Sınır
-  {
-    key: "sinir-krizi",
-    title: "Sinir Krizi mi? Biter mi?",
-    desc: "Takmam / Kavga çıkarırım / Biterim — ikiniz ayrı ayrı karar verin, sertlik skoru çıksın.",
-    icon: Flame,
-    className: "bg-red-500/10 text-red-600",
-    section: "Kıskançlık & Sınır",
-  },
-  {
-    key: "kizarsin",
-    title: "Kaç Kızarsın?",
-    desc: "Partnerin bunu izinsiz yapsa kızgınlık çubuğun kaçta? Gizlice puanlayın.",
-    icon: Angry,
-    className: "bg-amber-500/10 text-amber-600",
-    section: "Kıskançlık & Sınır",
-  },
-  {
-    key: "utanir",
-    title: "Utanır mısın?",
-    desc: "Partnerin toplum içinde bunu yapsa: Takmam / Utanırım / Yerin dibine girerim.",
-    icon: Ghost,
-    className: "bg-pink-500/10 text-pink-600",
-    section: "Kıskançlık & Sınır",
-  },
-  {
-    key: "aldatmak",
-    title: "Aldatmak mı? Değil mi?",
-    desc: "Mikro aldatma senaryoları: sence bu aldatmak mı? İkiniz de gizlice cevaplayın.",
-    icon: HeartCrack,
-    className: "bg-rose-500/10 text-rose-600",
-    section: "Kıskançlık & Sınır",
-  },
-  {
-    key: "terleten",
-    title: "Terleten Sorular",
-    desc: "Biri cevaplar, diğeri terletme puanı verir. Sonunda ter profili çıksın!",
-    icon: Droplets,
-    className: "bg-cyan-500/10 text-cyan-600",
-    section: "Kıskançlık & Sınır",
-  },
-  // Turnuva & Yarışma
-  {
-    key: "tahmin",
-    title: "Cevabını Tahmin Et",
-    desc: "Gerçek cevabını gizlice seç, partnerin tahmin etsin. Uyum yüzdeniz çıkacak.",
-    icon: Percent,
-    className: "bg-emerald-500/10 text-emerald-600",
-    section: "Turnuva & Yarışma",
-  },
-  {
-    key: "quiz-night",
-    title: "Bilgi Yarışması",
-    desc: "Aynı sorulara ikiniz de cevap verin; en çok doğru bilen kazansın.",
-    icon: Brain,
-    className: "bg-teal-500/10 text-teal-600",
-    section: "Turnuva & Yarışma",
-  },
-  {
-    key: "burc",
-    title: "Burç Uyumu",
-    desc: "Burçlarınızı seçin; element uyumu, skor ve tavsiye karşınızda.",
-    icon: Orbit,
-    className: "bg-violet-500/10 text-violet-500",
-    section: "Turnuva & Yarışma",
-  },
-  {
-    key: "54321",
-    title: "5-4-3-2-1 Challenge",
-    desc: "TikTok viral: süre bitmeden say, en çok söyleyen kazansın. 4 mod.",
-    icon: Timer,
-    className: "bg-fuchsia-500/10 text-fuchsia-600",
-    section: "Turnuva & Yarışma",
-  },
-  {
-    key: "bilmece",
-    title: "Bilemeyeceği Şeyler",
-    desc: "Kendi dünyandan bir şey göster, partnerin biliyor mu bakalım. TikTok trendi.",
-    icon: Glasses,
-    className: "bg-slate-500/10 text-slate-600",
-    section: "Turnuva & Yarışma",
-  },
-] as const;
+const SECTIONS = ["Partnerinle Düello", "Masa Oyunları", "Birbirinizi Tanıyın", "İtiraf & Sınır", "Kalabalıkla", "Beceri & Bilgi"] as const;
 
-type GameKey = (typeof GAMES)[number]["key"];
+interface GameItem {
+  key: string;
+  art: ArtName;
+  title: string;
+  desc: string;
+  section: (typeof SECTIONS)[number];
+  Game: React.ComponentType<{ onBack: () => void }>;
+}
 
-const SECTIONS = ["Klasikler", "İtiraf & Sınır", "Kıskançlık & Sınır", "Parti & Tahmin", "Beceri & Eğlence", "Turnuva & Yarışma"] as const;
+const LOCAL_GAMES: GameItem[] = [
+  { key: "quiz", art: "yuz-asik", title: "Beni Tanı Testi", desc: "Cevapla, partnerin tahmin etsin. Cevaplar gizli kalır.", section: "Birbirinizi Tanıyın", Game: QuizGame },
+  { key: "xox", art: "xox", title: "XOX", desc: "Klasik üç taş: ikinize karşı ya da bilgisayara karşı oyna.", section: "Masa Oyunları", Game: XoxGame },
+  { key: "truth-dare", art: "alev", title: "Doğruluk mu Cesaret mi?", desc: "Seviyeni seç: hafif, orta veya cesur.", section: "İtiraf & Sınır", Game: TruthDareGame },
+  { key: "wyr", art: "terazi", title: "Hangisini Seçerdin?", desc: "Zor ikilemler, uzun sohbetler.", section: "Birbirinizi Tanıyın", Game: WouldYouRatherGame },
+  { key: "most-likely", art: "cift", title: "İkimizden Hangisi?", desc: "Komik sorular, samimi itiraflar.", section: "Birbirinizi Tanıyın", Game: MostLikelyGame },
+  { key: "oknok", art: "hedef", title: "Ok mu Nok mu?", desc: "İlişki sınırları: ikiniz ayrı ayrı karar verin, farklı düştüğünüzde sohbet başlar.", section: "İtiraf & Sınır", Game: OkNokGame },
+  { key: "hic", art: "yuz-utangac", title: "Hiç Olmadım", desc: "İtiraf kartları: yaptım mı, yapmadım mı? Karşılaştır ve konuş.", section: "İtiraf & Sınır", Game: HicOlmadimGame },
+  { key: "kart", art: "soru", title: "Soru Kartları", desc: "13 deste: Gece 03:00, Nişanlılar, Evlilik, Ünlü Sırları ve dahası.", section: "İtiraf & Sınır", Game: SoruKartlariGame },
+  { key: "puan", art: "yildiz", title: "10 Üzerinden 10 Ama?", desc: "Viral trend: ideal partner ama bir şartla. İkiniz puan verin.", section: "İtiraf & Sınır", Game: OnUzerindenGame },
+  { key: "yasakli", art: "kelimeyasak", title: "Yasaklı Kelime", desc: "Yasak kelimeleri söylemeden anlat! 60 saniye, bol kahkaha.", section: "Kalabalıkla", Game: YasakliKelimeGame },
+  { key: "sessiz", art: "klaket", title: "Sessiz Sinema", desc: "Filmi söylemeden canlandır, partnerin tahmin etsin.", section: "Kalabalıkla", Game: SessizSinemaGame },
+  { key: "sise", art: "sise", title: "Şişe Çevirme", desc: "Şişeyi çevir; kime gelirse doğruluk ya da cesaret çeker.", section: "Kalabalıkla", Game: SiseCevirmeGame },
+  { key: "omu", art: "kupa", title: "O mu Bu mu?", desc: "16 seçenek, tek şampiyon. 10 kategori turnuvası: tartışma garantili.", section: "Birbirinizi Tanıyın", Game: OmuGame },
+  { key: "asmaca", art: "harf", title: "Asmaca", desc: "Kelimeyi harf harf tahmin et, altı yanlışta kalp biter!", section: "Beceri & Bilgi", Game: AsmacaGame },
+  { key: "sicak", art: "termometre", title: "Sıcak Soğuk", desc: "Gizli sayıyı 8 tahminde bul; sıcak mı soğuk mu diye yol gösterir.", section: "Beceri & Bilgi", Game: SicakSogukGame },
+  { key: "sort", art: "siralama", title: "Kör Sıralama", desc: "Gelen sayıları görmeden küçükten büyüğe diz! Tek kişilik refleks oyunu.", section: "Beceri & Bilgi", Game: KorSiralamaGame },
+  { key: "ask", art: "kalp", title: "Aşk Ölçer", desc: "İsimlerinize göre eğlenceli kimya ölçer. Sonuçlar tartışmalı olabilir.", section: "Birbirinizi Tanıyın", Game: AskOlcerGame },
+  { key: "ciz", art: "palet", title: "Çiz Bakalım", desc: "Parmağınla çiz, partnerin yazarak tahmin etsin. 60 saniye, bol dağınık çizgi!", section: "Kalabalıkla", Game: CizBakalimGame },
+  { key: "tier", art: "liste", title: "Tier List İkilisi", desc: "Maddeleri S'den D'ye sıralayın; uyum yüzdeniz karşınızda.", section: "Birbirinizi Tanıyın", Game: TierListGame },
+  { key: "hafiza", art: "bulmaca", title: "Hafıza Eşleştirme", desc: "Kartları çevir, eşleri bul. En az hamlede bitiren kazanır!", section: "Beceri & Bilgi", Game: MemoryMatchGame },
+  { key: "sinir-krizi", art: "patlama", title: "Sinir Krizi mi? Biter mi?", desc: "Takmam / Kavga çıkarırım / Biterim: ikiniz ayrı ayrı karar verin, sertlik skoru çıksın.", section: "İtiraf & Sınır", Game: SinirKriziGame },
+  { key: "kizarsin", art: "yuz-kizgin", title: "Kaç Kızarsın?", desc: "Partnerin bunu izinsiz yapsa kızgınlık çubuğun kaçta? Gizlice puanlayın.", section: "İtiraf & Sınır", Game: KacKizarsinGame },
+  { key: "utanir", art: "yuz-utangac", title: "Utanır mısın?", desc: "Partnerin toplum içinde bunu yapsa: Takmam / Utanırım / Yerin dibine girerim.", section: "İtiraf & Sınır", Game: UtanirmisinGame },
+  { key: "aldatmak", art: "kirik-kalp", title: "Aldatmak mı? Değil mi?", desc: "Mikro aldatma senaryoları: sence bu aldatmak mı? İkiniz de gizlice cevaplayın.", section: "İtiraf & Sınır", Game: AldatmakGame },
+  { key: "terleten", art: "yuz-ter", title: "Terleten Sorular", desc: "Biri cevaplar, diğeri terletme puanı verir. Sonunda ter profili çıksın!", section: "İtiraf & Sınır", Game: TerletenGame },
+  { key: "tahmin", art: "yuz-dusunen", title: "Cevabını Tahmin Et", desc: "Gerçek cevabını gizlice seç, partnerin tahmin etsin. Uyum yüzdeniz çıkacak.", section: "Birbirinizi Tanıyın", Game: TahminOyunu },
+  { key: "quiz-night", art: "beyin", title: "Bilgi Yarışması", desc: "Aynı sorulara ikiniz de cevap verin; en çok doğru bilen kazansın.", section: "Beceri & Bilgi", Game: QuizNightGame },
+  { key: "burc", art: "galaksi", title: "Burç Uyumu", desc: "Burçlarınızı seçin; element uyumu, skor ve tavsiye karşınızda.", section: "Birbirinizi Tanıyın", Game: BurcUyumuGame },
+  { key: "54321", art: "saat", title: "5-4-3-2-1 Challenge", desc: "TikTok viral: süre bitmeden say, en çok söyleyen kazansın. 4 mod.", section: "Kalabalıkla", Game: Challenge54321Game },
+  { key: "bilmece", art: "yuz-gozluk", title: "Bilemeyeceği Şeyler", desc: "Kendi dünyandan bir şey göster, partnerin biliyor mu bakalım. TikTok trendi.", section: "Birbirinizi Tanıyın", Game: BilmeceGame },
+  { key: "yapar-misin", art: "opucuk", title: "Yapar mısın?", desc: "Aşk için nereye kadar? Yaparım, belki, yapmam.", section: "İtiraf & Sınır", Game: YaparMisinGame },
+  { key: "masum", art: "goz", title: "Masum Kanka mı?", desc: "Arkadaşlık nerede biter? Gizlice puanlayın.", section: "İtiraf & Sınır", Game: MasumKankaGame },
+  { key: "vampir", art: "vampir", title: "Vampir Köylü", desc: "5-16 kişi. Anlatıcı telefon, geceyi o yönetir.", section: "Kalabalıkla", Game: VampirGame },
+  { key: "imposter", art: "imposter", title: "Imposter Kim?", desc: "Biri kelimeyi bilmiyor. İpuçlarını dinle, bul.", section: "Kalabalıkla", Game: ImposterGame },
+  { key: "futbolcu-imposter", art: "top", title: "Futbolcu Imposter", desc: "Aynı oyun, bu kez kelimeler futbolcu.", section: "Kalabalıkla", Game: FutbolcuImposterGame },
+  { key: "tombala", art: "tombala", title: "Tombala", desc: "Kartlar dağıtılır, sayılar çekilir, çinko sayılır.", section: "Kalabalıkla", Game: TombalaGame },
+  { key: "cekilis", art: "biletler", title: "Çekiliş", desc: "Kazanan seç, takım kur, hediye eşlerini çek.", section: "Kalabalıkla", Game: CekilisGame },
+  { key: "harf", art: "harf", title: "Harf Turu", desc: "28 harf, 5 dakika. Her gün yeni tur.", section: "Beceri & Bilgi", Game: HarfTuruGame },
+  { key: "goz-karari", art: "cetvel", title: "Göz Kararı", desc: "Kaç metre, kaç kilo? Tahminin ne kadar yakın?", section: "Beceri & Bilgi", Game: GozKarariGame },
+  { key: "neredeyim", art: "pusula", title: "Neredeyim?", desc: "İpuçlarını oku, haritada yerini işaretle.", section: "Beceri & Bilgi", Game: NeredeyimGame },
+  { key: "muzik", art: "nota", title: "Müzik Quiz", desc: "Ünlü ezgiyi dinle, adını bul.", section: "Beceri & Bilgi", Game: MuzikQuizGame },
+  { key: "dogumlu", art: "pasta", title: "Kaç Doğumlu?", desc: "Ünlülerin doğum yılını tahmin et.", section: "Beceri & Bilgi", Game: KacDogumluGame },
+  { key: "hangisi-daha", art: "terazi", title: "Hangisi Daha?", desc: "Nüfus, hız, kalori: on beş ikiliden büyüğünü seç.", section: "Beceri & Bilgi", Game: HangisiDahaGame },
+  { key: "futbol", art: "top", title: "Futbol Bilgisi", desc: "Kupalar, golcüler ve ipucundan takım bulma.", section: "Beceri & Bilgi", Game: FutbolGame },
+  { key: "sudoku", art: "sudoku", title: "Sudoku", desc: "Üç seviye, not alma ve ipucu.", section: "Beceri & Bilgi", Game: SudokuGame },
+  { key: "aktarma", art: "metro", title: "Aktarma", desc: "İstanbul'un altına metro ağı kur.", section: "Beceri & Bilgi", Game: AktarmaGame },
+];
+
+const GAMES: GameItem[] = [
+  ...PLAY_MENU.map(({ key, art, desc, section }) => ({
+    key,
+    art,
+    desc,
+    section,
+    title: PLAY_GAMES[key].title,
+    Game: ({ onBack }: { onBack: () => void }) => <PlayGame id={key} onBack={onBack} />,
+  })),
+  ...LOCAL_GAMES,
+];
 
 export function GamesView() {
-  const [game, setGame] = useState<GameKey | null>(null);
-  const { quizzes, me, refreshQuizzes } = useIkimizStore();
+  const [game, setGame] = useState<string | null>(null);
+  const [filter, setFilter] = useState("");
+  const [tables, setTables] = useState<PlaySummary[]>([]);
+  const { quizzes, me, couple, partnerName, refreshQuizzes } = useIkimizStore();
+  const paired = !!couple?.partner;
 
   useEffect(() => {
     refreshQuizzes();
   }, [refreshQuizzes]);
 
-  const pendingQuiz =
-    quizzes?.find((q) => q.status === "bekliyor" && q.creatorId !== me?.id) ?? null;
+  // Partnerin açtığı masalar listede görünsün
+  useEffect(() => {
+    if (game || !paired) return;
+    const load = () => {
+      if (document.visibilityState !== "visible") return;
+      api<{ games: PlaySummary[] }>("/api/play")
+        .then((r) => setTables(r.games))
+        .catch(() => {});
+    };
+    load();
+    const id = setInterval(load, 6000);
+    return () => clearInterval(id);
+  }, [game, paired]);
 
-  if (game === "quiz") return <QuizGame onBack={() => setGame(null)} />;
-  if (game === "most-likely") return <MostLikelyGame onBack={() => setGame(null)} />;
-  if (game === "truth-dare") return <TruthDareGame onBack={() => setGame(null)} />;
-  if (game === "wyr") return <WouldYouRatherGame onBack={() => setGame(null)} />;
-  if (game === "oknok") return <OkNokGame onBack={() => setGame(null)} />;
-  if (game === "hic") return <HicOlmadimGame onBack={() => setGame(null)} />;
-  if (game === "kart") return <SoruKartlariGame onBack={() => setGame(null)} />;
-  if (game === "puan") return <OnUzerindenGame onBack={() => setGame(null)} />;
-  if (game === "yasakli") return <YasakliKelimeGame onBack={() => setGame(null)} />;
-  if (game === "sessiz") return <SessizSinemaGame onBack={() => setGame(null)} />;
-  if (game === "sise") return <SiseCevirmeGame onBack={() => setGame(null)} />;
-  if (game === "omu") return <OmuGame onBack={() => setGame(null)} />;
-  if (game === "asmaca") return <AsmacaGame onBack={() => setGame(null)} />;
-  if (game === "sicak") return <SicakSogukGame onBack={() => setGame(null)} />;
-  if (game === "sort") return <KorSiralamaGame onBack={() => setGame(null)} />;
-  if (game === "ask") return <AskOlcerGame onBack={() => setGame(null)} />;
-  if (game === "sinir-krizi") return <SinirKriziGame onBack={() => setGame(null)} />;
-  if (game === "kizarsin") return <KacKizarsinGame onBack={() => setGame(null)} />;
-  if (game === "utanir") return <UtanirmisinGame onBack={() => setGame(null)} />;
-  if (game === "aldatmak") return <AldatmakGame onBack={() => setGame(null)} />;
-  if (game === "terleten") return <TerletenGame onBack={() => setGame(null)} />;
-  if (game === "tahmin") return <TahminOyunu onBack={() => setGame(null)} />;
-  if (game === "quiz-night") return <QuizNightGame onBack={() => setGame(null)} />;
-  if (game === "burc") return <BurcUyumuGame onBack={() => setGame(null)} />;
-  if (game === "54321") return <Challenge54321Game onBack={() => setGame(null)} />;
-  if (game === "bilmece") return <BilmeceGame onBack={() => setGame(null)} />;
-  if (game === "ciz") return <CizBakalimGame onBack={() => setGame(null)} />;
-  if (game === "tier") return <TierListGame onBack={() => setGame(null)} />;
-  if (game === "hafiza") return <MemoryMatchGame onBack={() => setGame(null)} />;
-  if (game === "xox") return <XoxGame onBack={() => setGame(null)} />;
+  const pendingQuiz = quizzes?.find((q) => q.status === "bekliyor" && q.creatorId !== me?.id) ?? null;
+
+  const Active = GAMES.find((g) => g.key === game)?.Game;
+  if (Active) return <Active onBack={() => setGame(null)} />;
+
+  const needle = plain(filter);
+  const found = GAMES.filter((g) => plain(`${g.title} ${g.desc}`).includes(needle));
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold flex items-center gap-2">
-          <Gamepad2 className="h-6 w-6 text-primary" />
-          Oyunlar
-        </h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          {GAMES.length} oyun — birbirinizi tanımak, gülmek ve sohbeti başlatmak için ikinize özel.
-        </p>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold">Oyunlar</h1>
+        <p className="text-muted-foreground text-sm mt-1">{GAMES.length} oyun: iki telefondan, aynı telefonda ya da kalabalıkla.</p>
       </div>
+
+      {tables.map((t) => (
+        <button key={t.game} onClick={() => setGame(t.game)} className="flex w-full items-center gap-3 rounded-2xl border border-primary/50 bg-primary/5 p-4 text-left">
+          <Art name={GAMES.find((g) => g.key === t.game)!.art} className="h-11 w-11" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{t.title} masası açık</span>
+            <span className="block text-xs text-muted-foreground">{t.myTurn ? "Sıra sende" : `Sıra ${partnerName()} tarafında`}</span>
+          </span>
+          <span className="text-sm font-semibold text-primary">Otur</span>
+        </button>
+      ))}
 
       {pendingQuiz && (
         <Card className="border-primary/50 bg-gradient-to-r from-primary/10 to-transparent">
           <CardContent className="p-4 flex items-center gap-3">
             <MessageCircleQuestion className="h-6 w-6 shrink-0 text-primary" />
             <p className="text-sm flex-1">
-              <span className="font-semibold">Partnerinin testi seni bekliyor!</span> Cevaplarını
-              tahmin et, sonucu görün.
+              <span className="font-semibold">Partnerinin testi seni bekliyor!</span> Cevaplarını tahmin et, sonucu görün.
             </p>
             <Button size="sm" onClick={() => setGame("quiz")}>
               Git
@@ -1088,35 +872,31 @@ export function GamesView() {
         </Card>
       )}
 
+      <Input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Oyun ara" aria-label="Oyun ara" />
+
       {SECTIONS.map((section) => {
-        const games = GAMES.filter((g) => g.section === section);
+        const games = found.filter((g) => g.section === section);
         if (games.length === 0) return null;
         return (
           <section key={section} className="space-y-3">
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-              {section}
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {games.map((g) => {
-                const Icon = g.icon;
-                return (
-                  <button
-                    key={g.key}
-                    onClick={() => setGame(g.key)}
-                    className="text-left rounded-2xl border bg-card p-5 hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5"
-                  >
-                    <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${g.className}`}>
-                      <Icon className="h-6 w-6" />
-                    </div>
-                    <h3 className="mt-3 font-semibold">{g.title}</h3>
-                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{g.desc}</p>
-                  </button>
-                );
-              })}
+            <h2 className="font-display text-lg font-bold">{section}</h2>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              {games.map((g) => (
+                <button
+                  key={g.key}
+                  onClick={() => setGame(g.key)}
+                  className="flex flex-col rounded-2xl border bg-card p-4 text-left transition-colors hover:border-primary/40"
+                >
+                  <Art name={g.art} className="h-14 w-14" />
+                  <span className="mt-2.5 font-semibold leading-tight">{g.title}</span>
+                  <span className="mt-1 text-xs leading-relaxed text-muted-foreground">{g.desc}</span>
+                </button>
+              ))}
             </div>
           </section>
         );
       })}
+      {found.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Bu adla oyun yok.</p>}
     </div>
   );
 }

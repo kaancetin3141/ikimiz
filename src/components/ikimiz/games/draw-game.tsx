@@ -3,6 +3,7 @@
 // Çiz Bakalım: Canvas çiz-tahmin oyunu. Bir kişi çizer, diğeri tahmin yazar.
 // 60 saniyelik tur: çizen kisi sırayla kelime çizer, tahminci yazarak bildirir.
 
+import { Art } from "@/components/ikimiz/art/art";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Eraser, RotateCcw, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -215,7 +216,7 @@ export function CizBakalimGame({ onBack }: { onBack: () => void }) {
               onClick={() => pickCategory(c.id)}
               className="rounded-2xl border bg-card p-5 text-left hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5 flex items-center gap-4"
             >
-              <div className="text-3xl shrink-0">{c.emoji}</div>
+              <div className="text-3xl shrink-0"><Art name={c.art} /></div>
               <div className="min-w-0">
                 <h3 className="font-semibold">{c.title}</h3>
                 <Badge variant="secondary" className="mt-2">{c.words.length} kelime</Badge>
@@ -253,7 +254,7 @@ export function CizBakalimGame({ onBack }: { onBack: () => void }) {
       <GameShell title={`Çiz Bakalım · ${cat.title}`} onBack={reset}>
         <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-transparent">
           <CardContent className="p-8 text-center space-y-3">
-            <div className="text-4xl">🎨</div>
+            <div className="text-4xl"><Art name="palet" /></div>
             <p className="font-display text-3xl font-bold">
               {win === null ? "Berabere!" : `${win === "me" ? me?.name : partnerName()} kazandı!`}
             </p>
@@ -348,7 +349,7 @@ export function CizBakalimGame({ onBack }: { onBack: () => void }) {
               }
             }}
           />
-          {feedback === "ok" && <p className="text-sm font-semibold text-emerald-600">Doğru! 🎉</p>}
+          {feedback === "ok" && <p className="text-sm font-semibold text-emerald-600">Doğru!</p>}
         </CardContent>
       </Card>
 

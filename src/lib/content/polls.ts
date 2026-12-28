@@ -1,0 +1,18 @@
+export const POLLS: { id: string; q: string; o: string[] }[] = [
+  { id: "ilk-mesaj", q: "İlk mesajı kim atmalı?", o: ["Beğenen atsın", "Erkek", "Kadın", "Kim cesursa"] },
+  { id: "hesap", q: "İlk buluşmada hesabı kim ödesin?", o: ["Davet eden", "Bölüşelim", "Sırayla", "Israr eden"] },
+  { id: "sifre", q: "Çiftler telefon şifresini bilmeli mi?", o: ["Evet", "Hayır", "Acil durum için"] },
+  { id: "eski", q: "Eski sevgiliyle arkadaş kalınır mı?", o: ["Kalınır", "Kalınmaz", "Yıllar sonra belki"] },
+  { id: "kavga", q: "Kavga eden çift ayrı odada uyumalı mı?", o: ["Asla", "Bazen iyi gelir", "Barışmadan uyunmaz"] },
+  { id: "mesafe", q: "Uzak mesafe ilişkisi yürür mü?", o: ["Yürür", "Yürümez", "Tarihi belliyse yürür"] },
+  { id: "horlama", q: "Partnerin horluyor. Ne yaparsın?", o: ["Dürterim", "Kulak tıkacı", "Başka oda", "Ben de horluyorum"] },
+  { id: "surpriz", q: "Sürpriz mi, birlikte plan mı?", o: ["Sürpriz", "Plan", "Sürprizli plan"] },
+  { id: "ortak-hesap", q: "Evli çiftin parası ortak mı olmalı?", o: ["Tamamen ortak", "Ayrı", "Ortak gider hesabı"] },
+  { id: "story", q: "İlişki herkese açık paylaşılmalı mı?", o: ["Paylaşılmalı", "Gizli kalmalı", "Ara sıra"] },
+  { id: "yemek", q: "Ne yiyelim sorusuna en kötü cevap?", o: ["Fark etmez", "Sen seç", "Aç değilim", "Dün yediğimizden"] },
+  { id: "dizi", q: "Partnerin diziyi sensiz izledi.", o: ["Affetmem", "Baştan izleriz", "Spoiler vermesin yeter"] },
+  { id: "battaniye", q: "Tek battaniye mi, iki battaniye mi?", o: ["Tek", "İki", "Tek ama büyük"] },
+  { id: "ilk-ozur", q: "Barışmak için ilk adımı kim atar?", o: ["Haksız olan", "Daha çok seven", "Daha az inatçı olan"] },
+  { id: "yildonumu", q: "Yıldönümü unutulursa?", o: ["Büyük olay", "Telafi eder", "Ben de unuturum"] },
+  { id: "aile", q: "Ailesiyle aynı apartmanda oturur musun?", o: ["Otururum", "Aynı mahalle olsun", "Başka şehir lütfen"] },
+];

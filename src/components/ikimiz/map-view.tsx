@@ -1,5 +1,6 @@
 "use client";
 
+import { artSvg, type ArtName } from "@/lib/art/art";
 import { useEffect, useRef } from "react";
 import type { Map as LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -9,7 +10,7 @@ export interface MapPoint {
   lat: number;
   lng: number;
   label: string;
-  emoji: string;
+  art: ArtName;
   color: string; // pin rengi (tailwind sınıfı değil, CSS rengi)
   popup: string;
 }
@@ -68,7 +69,7 @@ export function MapView({ points, pickMode = false, onPick, className }: MapView
         } else {
           const icon = L.divIcon({
             className: "",
-            html: `<div style="filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); font-size: 26px; line-height: 34px;">📍</div>`,
+            html: `<div style="filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); font-size: 26px; line-height: 34px;">${artSvg("pin", 32)}</div>`,
             iconSize: [34, 34],
             iconAnchor: [17, 32],
           });
@@ -118,7 +119,7 @@ export function MapView({ points, pickMode = false, onPick, className }: MapView
         const html = `
           <div style="position: relative; display:flex; align-items:center; justify-content:center;">
             <div style="position:absolute; width:38px; height:38px; border-radius:9999px; background:${p.color}; opacity:0.28; box-shadow:0 0 0 6px ${p.color}22;"></div>
-            <div style="position:relative; font-size:24px; line-height:1;">${p.emoji}</div>
+            <div style="position:relative; font-size:24px; line-height:1;">${artSvg(p.art, 26)}</div>
           </div>`;
         const icon = L.divIcon({ className: "", html, iconSize: [44, 44], iconAnchor: [22, 22] });
         const existing = markersRef.current.get(p.id);
