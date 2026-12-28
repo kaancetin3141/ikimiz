@@ -1,6 +1,6 @@
 "use client";
 
-// Soru Kartları: 8 deste, sırayla çekilen soru kartları
+// Soru Kartları: sırayla çekilen soru kartları
 
 import { Art } from "@/components/ikimiz/art/art";
 import { useMemo, useState } from "react";
@@ -12,6 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { GameShell, ProgressPill } from "./shared";
 import { useIkimizStore } from "@/lib/store";
 import { SORU_DECKS } from "@/lib/content/games-extra";
+import { EXTRA_DECKS } from "@/lib/content/party-content";
+
+const DECKS = [...SORU_DECKS, ...EXTRA_DECKS];
 
 export function SoruKartlariGame({ onBack }: { onBack: () => void }) {
   const { me, partnerName } = useIkimizStore();
@@ -20,7 +23,7 @@ export function SoruKartlariGame({ onBack }: { onBack: () => void }) {
   const [turn, setTurn] = useState<"me" | "partner">("me");
   const [finished, setFinished] = useState(false);
 
-  const deck = useMemo(() => SORU_DECKS.find((d) => d.id === deckId), [deckId]);
+  const deck = useMemo(() => DECKS.find((d) => d.id === deckId), [deckId]);
 
   function pickDeck(id: string) {
     setDeckId(id);
@@ -43,7 +46,7 @@ export function SoruKartlariGame({ onBack }: { onBack: () => void }) {
     return (
       <GameShell title="Soru Kartları" desc="Bir deste seç; sırayla çekin, dürüstçe cevaplayın. Kaçmak isteyen ceza çeker!" onBack={onBack}>
         <div className="grid gap-3 sm:grid-cols-2">
-          {SORU_DECKS.map((d) => (
+          {DECKS.map((d) => (
             <button
               key={d.id}
               onClick={() => pickDeck(d.id)}

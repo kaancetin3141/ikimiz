@@ -4,6 +4,7 @@
 
 import { Angry, Ghost, HeartCrack, Sparkles } from "lucide-react";
 import { RatingCompareGame } from "./reaction-games";
+import { MASUM_ITEMS, YAPAR_MISIN_ITEMS } from "@/lib/content/party-content";
 import { ALDATMAK_ITEMS, KAC_KIZARSIN_ITEMS, SINIR_KRIZI_ITEMS, SINIR_KRIZI_PACKS, UTANIR_MISIN_ITEMS } from "@/lib/content/games-more";
 
 const SINIR_OPTIONS = [
@@ -117,6 +118,63 @@ export function AldatmakGame({ onBack }: { onBack: () => void }) {
         artDiff: "terazi",
         scoreLabel: "Katılık skoru",
         verdicts: ALDATMAK_VERDICTS,
+      }}
+    />
+  );
+}
+const YAPAR_OPTIONS = [
+  { key: "yaparim", label: "Yaparım", sub: "Hiç düşünmeden", value: 100, icon: Sparkles, className: "border-emerald-600/40 text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400" },
+  { key: "belki", label: "Belki", sub: "İkna etmen gerekir", value: 50, icon: Ghost, className: "border-amber-500/50 text-amber-700 hover:bg-amber-500/10 dark:text-amber-400" },
+  { key: "yapmam", label: "Yapmam", sub: "Benden bekleme", value: 0, icon: HeartCrack, className: "border-rose-600/40 text-rose-700 hover:bg-rose-500/10 dark:text-rose-400" },
+];
+
+export function YaparMisinGame({ onBack }: { onBack: () => void }) {
+  return (
+    <RatingCompareGame
+      onBack={onBack}
+      config={{
+        title: "Yapar mısın?",
+        desc: "Aşk için nereye kadar? İkiniz de ayrı ayrı cevaplayın.",
+        intro: "Dürüst ol...",
+        options: YAPAR_OPTIONS,
+        items: YAPAR_MISIN_ITEMS,
+        artSame: "tokalasma",
+        artDiff: "yuz-dusunen",
+        scoreLabel: "Fedakârlık skoru",
+        verdicts: [
+          { min: 70, text: "Birbiriniz için dağları delersiniz." },
+          { min: 40, text: "Seviyorsunuz ama sınırlarınız da belli." },
+          { min: 0, text: "Önce kendi rahatınız. En azından dürüstsünüz." },
+        ],
+      }}
+    />
+  );
+}
+
+const MASUM_OPTIONS = [
+  { key: "masum", label: "Masum", sub: "Kanka işte", value: 0, icon: Sparkles, className: "border-emerald-600/40 text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400" },
+  { key: "supheli", label: "Şüpheli", sub: "Bir gözüm üstünde", value: 50, icon: Ghost, className: "border-amber-500/50 text-amber-700 hover:bg-amber-500/10 dark:text-amber-400" },
+  { key: "degil", label: "Kanka değil", sub: "Burada başka bir şey var", value: 100, icon: HeartCrack, className: "border-rose-600/40 text-rose-700 hover:bg-rose-500/10 dark:text-rose-400" },
+];
+
+export function MasumKankaGame({ onBack }: { onBack: () => void }) {
+  return (
+    <RatingCompareGame
+      onBack={onBack}
+      config={{
+        title: "Masum Kanka mı?",
+        desc: "Arkadaşlık nerede biter? Durumu gizlice puanlayın, sonra karşılaştırın.",
+        intro: "Partnerinin bir arkadaşıyla...",
+        options: MASUM_OPTIONS,
+        items: MASUM_ITEMS,
+        artSame: "tokalasma",
+        artDiff: "goz",
+        scoreLabel: "Şüphe skoru",
+        verdicts: [
+          { min: 70, text: "Kanka sınırınız çok net: mesafe şart." },
+          { min: 40, text: "Kişiye göre değişir diyorsunuz." },
+          { min: 0, text: "Güveniniz tam, arkadaşlığa alan var." },
+        ],
       }}
     />
   );

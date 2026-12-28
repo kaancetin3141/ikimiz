@@ -313,7 +313,7 @@ export const TRIVIA_CATEGORIES: TriviaCategory[] = [
       { q: "Dünyanın en büyük okyanusu hangisidir?", options: ["Atlantik", "Hint", "Pasifik", "Arktik"], answer: 2 },
       { q: "Mona Lisa tablosu hangi müzededir?", options: ["Louvre", "Prado", "Uffizi", "Tate"], answer: 0 },
       { q: "Türk lirasındaki en büyük banknot hangisidir?", options: ["100 TL", "200 TL", "500 TL", "50 TL"], answer: 1 },
-      { q: "Güneş sistemine en yakın gezegen hangisidir?", options: ["Venüs", "Mars", "Merkür", "Dünya"], answer: 2 },
+      { q: "Güneş'e en yakın gezegen hangisidir?", options: ["Venüs", "Mars", "Merkür", "Dünya"], answer: 2 },
       { q: "Eiffel Kulesi hangi şehirdedir?", options: ["Londra", "Roma", "Paris", "Berlin"], answer: 2 },
       { q: "İnsan vücudundaki en büyük organ hangisidir?", options: ["Karaciğer", "Akciğer", "Deri", "Beyin"], answer: 2 },
       { q: "Nil Nehri hangi denize dökülür?", options: ["Akdeniz", "Kızıldeniz", "Atlas Okyanusu", "Hint Okyanusu"], answer: 0 },
