@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "next-themes";
+import { DeleteAccountButton } from "@/components/ikimiz/delete-account-button";
 import { api } from "@/lib/api";
 import { useIkimizStore } from "@/lib/store";
 import { daysSince, formatTR } from "@/lib/dates";
@@ -261,11 +262,13 @@ export function ProfileView() {
           <div className="border-t" />
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/5 rounded-b-xl transition-colors"
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/5 transition-colors"
           >
             <LogOut className="h-4 w-4" />
             Çıkış Yap
           </button>
+          <div className="border-t" />
+          <DeleteAccountButton className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/5 rounded-b-xl transition-colors" />
         </CardContent>
       </Card>
 

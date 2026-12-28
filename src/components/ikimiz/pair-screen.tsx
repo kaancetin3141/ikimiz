@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { DeleteAccountButton } from "@/components/ikimiz/delete-account-button";
 import { api } from "@/lib/api";
 import { useIkimizStore } from "@/lib/store";
 import type { CoupleData } from "@/lib/app-types";
@@ -263,6 +264,7 @@ export function PairScreen() {
             </motion.div>
           )}
         </AnimatePresence>
+        <DeleteAccountButton className="mx-auto mt-6 flex items-center gap-2 text-sm text-muted-foreground hover:text-destructive transition-colors" />
       </div>
     </div>
   );
