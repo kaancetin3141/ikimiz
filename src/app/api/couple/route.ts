@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSessionUser, generateInviteCode } from "@/lib/session-user";
+import { leaveCouple } from "@/lib/leave-couple";
 
 // GET: Mevcut kullanıcı + çift durumu (uygulama önyükleme verisi)
 export async function GET() {
@@ -178,15 +179,6 @@ export async function DELETE() {
   const coupleId = user.coupleId;
   if (!coupleId) return NextResponse.json({ error: "Eşleşmen yok" }, { status: 400 });
 
-  await db.$transaction(async (tx) => {
-    await tx.user.update({ where: { id: user.id }, data: { coupleId: null } });
-    await tx.locationShare.deleteMany({ where: { coupleId, userId: user.id } });
-    if ((await tx.user.count({ where: { coupleId } })) === 0) {
-      await tx.couple.delete({ where: { id: coupleId } });
-    } else {
-      // Ayrılan kişi eski kodla geri giremesin
-      await tx.couple.update({ where: { id: coupleId }, data: { inviteCode: generateInviteCode() } });
-    }
-  });
+  await db.$transaction((tx) => leaveCouple(tx, user.id, coupleId));
   return NextResponse.json({ ok: true });
 }
