@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { signOut } from "next-auth/react";
 import {
   CalendarHeart,
   Check,
@@ -33,8 +32,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "next-themes";
+import { NotificationCard } from "@/components/ikimiz/notification-card";
 import { DeleteAccountButton } from "@/components/ikimiz/delete-account-button";
 import { api } from "@/lib/api";
+import { leaveApp } from "@/lib/sign-out";
 import { useIkimizStore } from "@/lib/store";
 import { daysSince, formatTR } from "@/lib/dates";
 
@@ -144,6 +145,8 @@ export function ProfileView() {
           </CardContent>
         </Card>
       </motion.div>
+
+      <NotificationCard />
 
       {/* Başlangıç tarihi düzenleme */}
       <Card>
@@ -261,7 +264,7 @@ export function ProfileView() {
           </AlertDialog>
           <div className="border-t" />
           <button
-            onClick={() => signOut({ callbackUrl: "/" })}
+            onClick={() => void leaveApp()}
             className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/5 transition-colors"
           >
             <LogOut className="h-4 w-4" />

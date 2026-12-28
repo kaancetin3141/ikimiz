@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/session-user";
+import { notifyPartner } from "@/lib/push";
 
 // GET: Çiftin sohbet mesajları. ?after=<ISO> verilirse yalnızca ondan sonrası (polling).
 export async function GET(req: NextRequest) {
@@ -71,6 +72,8 @@ export async function POST(req: Request) {
       text: (text && text.length > 0 ? text : kind === "text" ? null : fallback) ?? null,
     },
   });
+
+  notifyPartner(user, { title: user.name, body: (message.text ?? "").slice(0, 140), tag: "chat", view: "chat" });
 
   return NextResponse.json({ message }, { status: 201 });
 }

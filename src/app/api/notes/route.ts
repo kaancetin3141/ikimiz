@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/session-user";
+import { notifyPartner } from "@/lib/push";
 
 // GET: Çiftin sevgi notları (en yeni önce)
 export async function GET() {
@@ -43,6 +44,8 @@ export async function POST(req: Request) {
       text: parsed.data.text,
     },
   });
+
+  notifyPartner(user, { title: "Yeni sevgi notu 💌", body: `${user.name} sana bir not bıraktı.`, tag: "note", view: "notes" });
 
   return NextResponse.json({ note }, { status: 201 });
 }

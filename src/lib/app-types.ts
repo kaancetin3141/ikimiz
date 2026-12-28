@@ -173,11 +173,20 @@ export interface LocationShareData {
   status: string | null;
   note: string | null;
   updatedAt: string;
+  // Konumun alındığı an (durum değişince updatedAt değişir, bu değişmez)
+  fixAt: string | null;
+  // Canlı paylaşım açık mı; hız yalnızca o zaman dolu gelir
+  live: boolean;
+  speedKmh: number | null;
 }
 
 export interface LocationData {
   mine: LocationShareData | null;
   partner: LocationShareData | null;
+  // Kendi paylaşım ayarlarım
+  settings: { liveDevice: string | null; shareLastSeen: boolean };
+  // Partner "son görülme"yi açtıysa uygulamayı en son açtığı an
+  partnerLastSeenAt: string | null;
 }
 
 // ---------- Sevgi sayaçları ----------

@@ -21,11 +21,13 @@ import {
   BookHeart,
   MailOpen,
 } from "lucide-react";
-import { signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BrandMark } from "@/components/ikimiz/heart-logo";
 import { ThemeToggle } from "@/components/ikimiz/theme-toggle";
+import { LiveTracker } from "@/components/ikimiz/live-tracker";
+import { leaveApp } from "@/lib/sign-out";
+import { syncPush } from "@/lib/push-client";
 import { useIkimizStore } from "@/lib/store";
 import type { ViewKey } from "@/lib/app-types";
 import { DashboardView } from "@/components/ikimiz/views/dashboard";
@@ -225,6 +227,24 @@ export function AppShell() {
     refreshMeeting,
   ]);
 
+  // Bildirime dokununca ilgili bölüm açılır
+  useEffect(() => {
+    const open = (key: unknown) => {
+      if (typeof key === "string" && Object.hasOwn(VIEW_COMPONENTS, key)) setView(key as ViewKey);
+    };
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("view")) {
+      open(params.get("view"));
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    void syncPush().catch(() => {});
+
+    const sw = navigator.serviceWorker;
+    const onMessage = (e: MessageEvent) => open(e.data?.view);
+    sw?.addEventListener("message", onMessage);
+    return () => sw?.removeEventListener("message", onMessage);
+  }, [setView]);
+
   const View = VIEW_COMPONENTS[view];
 
   return (
@@ -259,7 +279,7 @@ export function AppShell() {
             variant="ghost"
             size="sm"
             className="w-full justify-start text-muted-foreground"
-            onClick={() => signOut({ callbackUrl: "/" })}
+            onClick={() => void leaveApp()}
           >
             <LogOut className="h-4 w-4" />
             Çıkış Yap
@@ -272,10 +292,14 @@ export function AppShell() {
 
       {/* Mobil üst başlık */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="lg:hidden sticky top-0 z-40 flex items-center justify-between border-b bg-background/80 backdrop-blur px-4 py-3 pt-safe">
-          <BrandMark className="scale-90 origin-left" />
-          <ThemeToggle />
-        </header>
+        <div className="sticky top-0 z-40">
+          <header className="lg:hidden flex items-center justify-between border-b bg-background/80 backdrop-blur px-4 py-3 pt-safe">
+            <BrandMark className="scale-90 origin-left" />
+            <ThemeToggle />
+          </header>
+          {/* Canlı konum açıkken uyarı, sayfa kaysa da ekranda kalır */}
+          <LiveTracker />
+        </div>
 
         <main className="flex-1 w-full pb-32 lg:pb-10">
           <AnimatePresence mode="wait">
