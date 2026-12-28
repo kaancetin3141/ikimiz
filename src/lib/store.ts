@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { api } from "@/lib/api";
 import type {
+  CalendarEventData,
   ChallengeDoneInfo,
   ChatMessageData,
   CoupleData,
@@ -10,6 +11,7 @@ import type {
   DailyData,
   DayItem,
   DoneDateInfo,
+  ExpenseData,
   LocationData,
   MeetingData,
   MemoryItem,
@@ -46,6 +48,8 @@ interface IkimizState {
   location: LocationData | null;
   counters: CounterData | null;
   meeting: MeetingData | null;
+  events: CalendarEventData[] | null;
+  expenses: ExpenseData[] | null;
 
   setView: (view: ViewKey) => void;
   reset: () => void;
@@ -65,6 +69,8 @@ interface IkimizState {
   refreshLocation: () => Promise<void>;
   refreshCounters: () => Promise<void>;
   refreshMeeting: () => Promise<void>;
+  refreshEvents: () => Promise<void>;
+  refreshExpenses: () => Promise<void>;
   partnerName: () => string;
 }
 
@@ -88,6 +94,8 @@ export const useIkimizStore = create<IkimizState>((set, get) => ({
   location: null,
   counters: null,
   meeting: null,
+  events: null,
+  expenses: null,
 
   setView: (view) => set({ view }),
 
@@ -112,6 +120,8 @@ export const useIkimizStore = create<IkimizState>((set, get) => ({
       location: null,
       counters: null,
       meeting: null,
+      events: null,
+      expenses: null,
     }),
 
   bootstrap: async () => {
@@ -275,6 +285,26 @@ export const useIkimizStore = create<IkimizState>((set, get) => ({
     try {
       const data = await api<{ meeting: MeetingData | null }>("/api/meeting");
       set({ meeting: data.meeting });
+    } catch {
+      // sessizce geç
+    }
+  },
+
+  refreshEvents: async () => {
+    if (!get().couple) return;
+    try {
+      const data = await api<{ events: CalendarEventData[] }>("/api/calendar");
+      set({ events: data.events });
+    } catch {
+      // sessizce geç
+    }
+  },
+
+  refreshExpenses: async () => {
+    if (!get().couple) return;
+    try {
+      const data = await api<{ expenses: ExpenseData[] }>("/api/expenses");
+      set({ expenses: data.expenses });
     } catch {
       // sessizce geç
     }

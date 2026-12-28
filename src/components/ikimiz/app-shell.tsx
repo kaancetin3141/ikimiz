@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  CalendarDays,
   CalendarHeart,
   Compass,
   Gamepad2,
@@ -19,6 +20,7 @@ import {
   Sun,
   Target,
   User as UserIcon,
+  Wallet,
   BookHeart,
   MailOpen,
 } from "lucide-react";
@@ -35,6 +37,8 @@ import { DashboardView } from "@/components/ikimiz/views/dashboard";
 import { DailyView } from "@/components/ikimiz/views/daily-view";
 import { TodosView } from "@/components/ikimiz/views/todos-view";
 import { DaysView } from "@/components/ikimiz/views/days-view";
+import { CalendarView } from "@/components/ikimiz/views/calendar-view";
+import { ExpensesView } from "@/components/ikimiz/views/expenses-view";
 import { DatesView } from "@/components/ikimiz/views/dates-view";
 import { LocationView } from "@/components/ikimiz/views/location-view";
 import { ScratchView } from "@/components/ikimiz/views/scratch-view";
@@ -53,6 +57,8 @@ const NAV_ITEMS: { key: ViewKey; label: string; icon: React.ElementType }[] = [
   { key: "daily", label: "Günlük", icon: Sun },
   { key: "todos", label: "Yapılacaklar", icon: ListTodo },
   { key: "days", label: "Önemli Günler", icon: CalendarHeart },
+  { key: "calendar", label: "Takvim", icon: CalendarDays },
+  { key: "expenses", label: "Harcamalar", icon: Wallet },
   { key: "dates", label: "Date Önerileri", icon: Sparkles },
   { key: "location", label: "Neredesin?", icon: MapPin },
   { key: "scratch", label: "Kazı Kazı", icon: Gift },
@@ -72,6 +78,8 @@ const VIEW_COMPONENTS: Record<ViewKey, React.ComponentType> = {
   daily: DailyView,
   todos: TodosView,
   days: DaysView,
+  calendar: CalendarView,
+  expenses: ExpensesView,
   dates: DatesView,
   location: LocationView,
   scratch: ScratchView,
@@ -146,6 +154,8 @@ export function AppShell() {
     refreshLocation,
     refreshCounters,
     refreshMeeting,
+    refreshEvents,
+    refreshExpenses,
   } = useIkimizStore();
   const pendingQuiz = usePendingQuizCount();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -165,6 +175,8 @@ export function AppShell() {
     refreshLocation();
     refreshCounters();
     refreshMeeting();
+    refreshEvents();
+    refreshExpenses();
   }, [
     refreshTodos,
     refreshDays,
@@ -180,6 +192,8 @@ export function AppShell() {
     refreshLocation,
     refreshCounters,
     refreshMeeting,
+    refreshEvents,
+    refreshExpenses,
   ]);
 
   // İki partner de farklı cihazlardayken verilerin güncel kalması için:
@@ -201,6 +215,8 @@ export function AppShell() {
       refreshLocation();
       refreshCounters();
       refreshMeeting();
+      refreshEvents();
+      refreshExpenses();
     };
     const interval = setInterval(() => {
       if (document.visibilityState === "visible") refreshAll();
@@ -229,6 +245,8 @@ export function AppShell() {
     refreshLocation,
     refreshCounters,
     refreshMeeting,
+    refreshEvents,
+    refreshExpenses,
   ]);
 
   // Bildirime dokununca ilgili bölüm açılır
@@ -386,7 +404,7 @@ export function AppShell() {
             <SheetTrigger asChild>
               <button
                 className={`flex flex-col items-center justify-center gap-1 ${
-                  ["discover", "daily", "days", "dates", "location", "chat", "notes", "challenge", "wishes", "memories", "templates", "profile"].includes(view)
+                  ["discover", "daily", "days", "calendar", "expenses", "dates", "location", "chat", "notes", "challenge", "wishes", "memories", "templates", "profile"].includes(view)
                     ? "text-primary"
                     : "text-muted-foreground"
                 }`}
@@ -396,7 +414,7 @@ export function AppShell() {
                 <span className="text-[10px] font-medium">Daha</span>
               </button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="pb-safe">
+            <SheetContent side="bottom" className="pb-safe max-h-[85dvh] overflow-y-auto">
               <SheetHeader className="pb-2">
                 <SheetTitle className="flex items-center gap-2 text-left">
                   <Menu className="h-4 w-4" />
@@ -408,6 +426,8 @@ export function AppShell() {
                   [
                     "daily",
                     "days",
+                    "calendar",
+                    "expenses",
                     "dates",
                     "discover",
                     "location",

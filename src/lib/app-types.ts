@@ -206,11 +206,36 @@ export interface MeetingData {
   note: string | null;
 }
 
+// ---------- Ortak takvim & harcamalar ----------
+
+export interface CalendarEventData {
+  id: string;
+  title: string;
+  dayKey: string;
+  time: string | null;
+  note: string | null;
+  weekly: boolean;
+  createdById: string;
+}
+
+export interface ExpenseData {
+  id: string;
+  title: string;
+  amount: number; // kuruş
+  category: string;
+  split: string;
+  dayKey: string;
+  paidById: string;
+  otherId: string;
+}
+
 export type ViewKey =
   | "dashboard"
   | "daily"
   | "todos"
   | "days"
+  | "calendar"
+  | "expenses"
   | "dates"
   | "location"
   | "scratch"
