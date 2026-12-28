@@ -53,7 +53,7 @@ export function PublicPage({ id }: { id: string }) {
   const common = { owner: !!data?.owner, send, sent, busy };
   return (
     <main className="mx-auto min-h-dvh max-w-lg space-y-5 px-4 py-6">
-      <a href="/" className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><BrandMark className="h-6 w-6" />İkimiz</a>
+      <a href="/" className="flex justify-center"><BrandMark /></a>
       {!v && !err && <Loader2 className="mx-auto my-20 h-6 w-6 animate-spin text-primary" />}
       {!v && err && <Card><CardContent className="space-y-3 p-8 text-center"><Art name="yuz-ozleyen" className="mx-auto h-16 w-16" /><p>{err}</p></CardContent></Card>}
       {v?.kind === "agac" && <Tree v={v} {...common} remove={remove} />}

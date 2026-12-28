@@ -34,7 +34,7 @@ function Sea({ cell, onPick, label, small }: { cell: (c: number) => string; onPi
   );
 }
 
-export function GemiBoard({ v, names, seat, busy, send }: BoardProps<GemiView, unknown>) {
+export function GemiBoard({ v, names, seat, busy, over, send }: BoardProps<GemiView, unknown>) {
   const [fleet, setFleet] = useState(() => randomFleet(Math.random));
   if (v.placing) {
     const cells = new Set(fleet.flat());
@@ -61,8 +61,8 @@ export function GemiBoard({ v, names, seat, busy, send }: BoardProps<GemiView, u
   const own = (c: number) => (v.mine.shots.includes(c) ? (mine.has(c) ? "bg-rose-500" : "bg-sky-200") : mine.has(c) ? "bg-slate-200" : "bg-sky-600");
   return (
     <div className="space-y-4">
-      <Status strong={v.myTurn}>
-        {v.waitingOther ? `${names[other(seat)]} filosunu diziyor` : v.myTurn ? "Ateş sırası sende" : `${names[other(seat)]} nişan alıyor`}
+      <Status strong={v.myTurn && !over}>
+        {over ? "Oyun bitti" : v.waitingOther ? `${names[other(seat)]} filosunu diziyor` : v.myTurn ? "Ateş sırası sende" : `${names[other(seat)]} nişan alıyor`}
       </Status>
       <Sea label={`${names[other(seat)]} denizi`} cell={foe} onPick={v.myTurn && !busy ? (c) => send({ t: "ates", c }) : undefined} />
       <p className="text-center text-xs text-muted-foreground">
@@ -78,7 +78,7 @@ export function GemiBoard({ v, names, seat, busy, send }: BoardProps<GemiView, u
 
 // ---------- Tavla ----------
 
-export function TavlaBoard({ v, names, seat, busy, send }: BoardProps<TavlaView, unknown>) {
+export function TavlaBoard({ v, names, seat, busy, over, send }: BoardProps<TavlaView, unknown>) {
   const [from, setFrom] = useState<number | null>(null);
   const can = v.myTurn && !busy;
   const starts = new Set(v.legal.map((l) => l.from));
@@ -175,9 +175,9 @@ export function TavlaBoard({ v, names, seat, busy, send }: BoardProps<TavlaView,
         {v.dice.length ? v.dice.map((d, i) => <Die key={i} n={d} />) : v.rolled.map((d, i) => <Die key={i} n={d} used />)}
         {can && !v.dice.length && <Button onClick={() => send({ t: "zar" })}>Zar at</Button>}
       </div>
-      <Status strong={v.myTurn}>
+      <Status strong={v.myTurn && !over}>
         {v.log ? `${v.log}. ` : ""}
-        {!v.myTurn ? `${names[other(seat)]} oynuyor` : v.dice.length ? "Taşını seç, sonra yeşil noktaya dokun" : "Sıra sende"}
+        {over ? "" : !v.myTurn ? `${names[other(seat)]} oynuyor` : v.dice.length ? "Taşını seç, sonra yeşil noktaya dokun" : "Sıra sende"}
       </Status>
     </div>
   );
@@ -185,7 +185,7 @@ export function TavlaBoard({ v, names, seat, busy, send }: BoardProps<TavlaView,
 
 // ---------- Pişti ----------
 
-export function PistiBoard({ v, names, seat, busy, send }: BoardProps<PistiView, unknown>) {
+export function PistiBoard({ v, names, seat, busy, over, send }: BoardProps<PistiView, unknown>) {
   const o = names[other(seat)];
   return (
     <div className="space-y-4">
@@ -219,9 +219,9 @@ export function PistiBoard({ v, names, seat, busy, send }: BoardProps<PistiView,
           ))}
         </div>
       </div>
-      <Status strong={v.myTurn}>
+      <Status strong={v.myTurn && !over}>
         {v.event?.kind === "pisti" ? (v.event.mine ? "Pişti yaptın! " : `${o} pişti yaptı! `) : v.event?.kind === "al" ? (v.event.mine ? "Yeri aldın. " : `${o} yeri aldı. `) : ""}
-        {v.myTurn ? "Bir kart at" : `${o} düşünüyor`}
+        {over ? "Oyun bitti" : v.myTurn ? "Bir kart at" : `${o} düşünüyor`}
       </Status>
     </div>
   );

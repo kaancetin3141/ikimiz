@@ -21,6 +21,8 @@ export interface BoardProps<V, M> {
   seat: number;
   names: string[];
   busy: boolean;
+  /** Oyun bitti: sıra yazısı gösterilmez */
+  over: boolean;
   send: (m: M) => void;
 }
 
@@ -271,7 +273,7 @@ function OnlineTable<V, M>({ def, choice, board, resume, onExit }: {
   return (
     <div className="space-y-4">
       {play.result && <Outcome result={play.result} seat={play.seat} names={names} onAgain={() => void start()} busy={busy} />}
-      {board({ v: play.view as V, seat: play.seat, names, busy: busy || !!play.result, send: (m) => void send(m) })}
+      {board({ v: play.view as V, seat: play.seat, names, busy: busy || !!play.result, over: !!play.result, send: (m) => void send(m) })}
       <div className="flex justify-center">
         <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => void close()}>
           <X className="h-3.5 w-3.5" />
@@ -333,7 +335,7 @@ function LocalTable<V, M>({ def, mode, choice, secret, board }: {
     <div className="space-y-4">
       {result && <Outcome result={result} seat={mode === "bot" ? 0 : null} names={names} onAgain={again} busy={false} />}
       {mode === "yerel" && !secret && !result && <p className="text-center text-sm font-semibold text-primary">Sıra: {names[seat]}</p>}
-      {board({ v: def.view(table.s, seat) as V, seat, names, busy: !!result, send })}
+      {board({ v: def.view(table.s, seat) as V, seat, names, busy: !!result, over: !!result, send })}
     </div>
   );
 }
