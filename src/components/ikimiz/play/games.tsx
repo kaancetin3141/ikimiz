@@ -24,7 +24,7 @@ export interface PlayMenuItem {
   secret?: boolean;
   section: "Masa Oyunları" | "Partnerinle Düello";
   // Her tahta kendi görünüm tipini bekler; eşleşme oyun kimliğiyle sağlanır
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   board: (p: BoardProps<any, any>) => ReactNode;
 }
 

@@ -18,6 +18,9 @@ model User {
   updatedAt    DateTime @updatedAt
   pushEndpoints PushEndpoint[]
   presence      Presence?
+  surprises      Surprise[]
+  pollVotes      PollVote[]
+  sharedPages    SharedPage[]
 }
 
 model Couple {
@@ -41,6 +44,7 @@ model Couple {
   loveCounters   LoveCounter[]
   meetings       Meeting[]
   gameSessions   GameSession[]
+  surprises      Surprise[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 }
@@ -325,4 +329,60 @@ model GameSession {
   updatedAt DateTime @updatedAt
 
   @@unique([coupleId, game])
+}
+
+// Partnere hazırlanan sürprizler: aşk kavanozu, kediyi kurtar, hatırlıyor musun
+model Surprise {
+  id        String   @id @default(cuid())
+  coupleId  String
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  fromId    String
+  from      User     @relation(fields: [fromId], references: [id], onDelete: Cascade)
+  kind      String // kavanoz | kedi | hatira
+  data      String // içerik (JSON); açılmamış kısmı partnere gönderilmez
+  progress  String   @default("[]") // partnerin cevapları (JSON)
+  startKey  String // kavanozun ilk günü (YYYY-MM-DD)
+  createdAt DateTime @default(now())
+
+  @@index([coupleId, createdAt])
+}
+
+// Uygulamadaki anketlere verilen oylar
+model PollVote {
+  id     String @id @default(cuid())
+  pollId String
+  choice Int
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pollId])
+  @@index([pollId])
+}
+
+// Arkadaşlarla bağlantı üzerinden paylaşılan sayfalar: ağaç, pasta, yılımı anlat, grubun enleri, test
+model SharedPage {
+  id        String        @id // tahmin edilemeyen bağlantı kodu
+  ownerId   String
+  owner     User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind      String
+  data      String
+  createdAt DateTime      @default(now())
+  expiresAt DateTime
+  entries   SharedEntry[]
+
+  @@index([ownerId])
+  @@index([expiresAt])
+}
+
+model SharedEntry {
+  id        String     @id @default(cuid())
+  pageId    String
+  page      SharedPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  author    String
+  // Aynı kişi ikinci kez yazamasın diye (oylamada isim, diğerlerinde rastgele)
+  slot      String
+  data      String
+  createdAt DateTime   @default(now())
+
+  @@unique([pageId, slot])
 }

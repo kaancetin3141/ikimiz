@@ -239,7 +239,7 @@ function opening(hand: number[], okey: Face, cift: boolean): Meld[] | null {
 }
 
 /** Atılan taş alınınca hemen kullanılmalı: açarken, yeni perde ya da işlenerek */
-function useOf(s: S, seat: number, tile: number): (() => void) | null {
+function usageOf(s: S, seat: number, tile: number): (() => void) | null {
   const hand = [...s.hands[seat], tile];
   if (!s.opened[seat]) {
     for (const cift of [false, true]) {
@@ -303,10 +303,10 @@ export const okey: GameDef<S, M, OkeyView> = {
         const pile = s.discards[before(seat)];
         const tile = pile.at(-1);
         must(tile !== undefined, "Alınacak taş yok");
-        const use = useOf(s, seat, tile);
-        must(use, "Atılan taşı ancak hemen kullanabiliyorsan alabilirsin");
+        const apply = usageOf(s, seat, tile);
+        must(apply, "Atılan taşı ancak hemen kullanabiliyorsan alabilirsin");
         pile.pop();
-        use();
+        apply();
       }
       s.drawn = true;
       return;
@@ -363,7 +363,7 @@ export const okey: GameDef<S, M, OkeyView> = {
       myTurn: mine,
       drawn: s.drawn,
       from: prev,
-      canTake: mine && !s.drawn && top !== null && useOf(s, seat, top) !== null,
+      canTake: mine && !s.drawn && top !== null && usageOf(s, seat, top) !== null,
       melds: melds.map((m) => m.tiles),
       points: value(melds),
       pairs: bestPairs(s.hands[seat], s.okey).length,
@@ -384,7 +384,7 @@ export const okey: GameDef<S, M, OkeyView> = {
     const hand = s.hands[seat];
     if (!s.drawn) {
       const top = topOf(s, before(seat));
-      return top !== null && useOf(s, seat, top) ? { t: "al" } : { t: "cek" };
+      return top !== null && usageOf(s, seat, top) ? { t: "al" } : { t: "cek" };
     }
     const melds = bestMelds(hand, s.okey);
     if (!s.opened[seat]) {

@@ -336,7 +336,7 @@ export function SekerBoard({ v, names, seat, busy, send }: BoardProps<SekerView,
       setFrame(null);
     };
     // Kareler hamle numarasıyla birlikte değişir; her sorguda yeniden oynatılmaz
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [v.frameId]);
   const b = frame ?? v.b;
   const can = v.myTurn && !busy && !frame;

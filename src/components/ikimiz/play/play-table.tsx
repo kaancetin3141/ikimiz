@@ -41,7 +41,7 @@ const BOT_NAMES = ["Bot Ada", "Bot Can"];
 
 interface Props<V, M> {
   // Oyunların durum tipi masayı ilgilendirmez
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   def: GameDef<any, any, V>;
   art: ArtName;
   desc: string;
@@ -185,11 +185,11 @@ function OnlineTable<V, M>({ def, choice, board, resume, onExit }: {
 
   // Geç gelen eski cevap yeni durumun üzerine yazmasın
   const accept = useCallback((p: PlayState) => {
-    const cur = latest.current;
-    if (cur && cur.id === p.id && p.version < cur.version) return;
-    latest.current = p;
-    setPlay(p);
+    setPlay((cur) => (cur && cur.id === p.id && p.version < cur.version ? cur : p));
   }, []);
+  useEffect(() => {
+    latest.current = play;
+  }, [play]);
 
   const start = useCallback(async () => {
     setBusy(true);
@@ -235,7 +235,7 @@ function OnlineTable<V, M>({ def, choice, board, resume, onExit }: {
       clearTimeout(timer);
     };
     // Masa bir kez açılır; ayar değişikliği yeni masa açmaz
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [def.id]);
 
   async function send(move: M) {

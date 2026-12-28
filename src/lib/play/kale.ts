@@ -12,7 +12,7 @@ export type UnitKind = "hizli" | "menzilli" | "agir" | "kusatma";
 export const UNITS: Record<UnitKind, { names: string[]; cost: number; hp: number; dmg: number; range: number; speed: number; beats: UnitKind | null }> = {
   hizli: { names: ["Koşucu", "Süvari", "Akıncı", "Motosikletli", "Uçan kaykaylı"], cost: 20, hp: 70, dmg: 12, range: 28, speed: 75, beats: "menzilli" },
   menzilli: { names: ["Taşçı", "Okçu", "Tatar yaycı", "Tüfekli", "Lazerci"], cost: 30, hp: 50, dmg: 13, range: 150, speed: 48, beats: "agir" },
-  agir: { names: ["Mamut", "Kalkanlı", "Şövalye", "Zırhlı araç", "Robot"], cost: 45, hp: 190, dmg: 14, range: 30, speed: 34, beats: "hizli" },
+  agir: { names: ["Sopalı", "Kalkanlı", "Şövalye", "Zırhlı araç", "Robot"], cost: 45, hp: 190, dmg: 14, range: 30, speed: 34, beats: "hizli" },
   kusatma: { names: ["Koçbaşı", "Mancınık", "Trebuşe", "Top", "Plazma topu"], cost: 65, hp: 90, dmg: 9, range: 190, speed: 26, beats: null },
 };
 const scale = (era: number) => 1.45 ** era;

@@ -7,6 +7,7 @@ export async function leaveCouple(tx: Prisma.TransactionClient, userId: string, 
   await tx.locationShare.deleteMany({ where: { coupleId, userId } });
   // Yarım kalan oyunlar iki kişiye bağlıdır
   await tx.gameSession.deleteMany({ where: { coupleId } });
+  await tx.surprise.deleteMany({ where: { coupleId } });
   // Paylaşım izinleri kişiye değil bu eşleşmeye verilmişti; yeni eşleşmede kapalı başlar
   await tx.presence.deleteMany({ where: { userId } });
   if ((await tx.user.count({ where: { coupleId } })) === 0) {

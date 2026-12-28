@@ -19,7 +19,7 @@ const seeded = (n: number) => () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 /** Botu olmayan adımlar için rastgele ama kurallı oyuncu */
 function human(id: string, s: any, seat: number, rng: () => number): unknown {
   if (["domino", "batak", "king", "okey"].includes(id)) return { t: "devam" };
