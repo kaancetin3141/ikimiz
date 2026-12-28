@@ -230,14 +230,14 @@ export function XoxGame({ onBack }: { onBack: () => void }) {
           icon: Handshake,
           cardClass: "border-amber-600/40 bg-amber-600/5",
           iconClass: "text-amber-600",
-          text: "Berabere! 🤝",
+          text: "Berabere!",
         }
       : result === "X"
         ? {
             icon: Trophy,
             cardClass: "border-emerald-600/40 bg-emerald-600/5",
             iconClass: "text-emerald-600",
-            text: mode === "bilgisayar" ? "Kazandın! 🎉" : "X kazandı! 🎉",
+            text: mode === "bilgisayar" ? "Kazandın!" : "X kazandı!",
           }
         : mode === "bilgisayar"
           ? {
@@ -250,7 +250,7 @@ export function XoxGame({ onBack }: { onBack: () => void }) {
               icon: Trophy,
               cardClass: "border-emerald-600/40 bg-emerald-600/5",
               iconClass: "text-emerald-600",
-              text: "O kazandı! 🎉",
+              text: "O kazandı!",
             };
 
   const ResultIcon = resultVisual?.icon ?? Trophy;

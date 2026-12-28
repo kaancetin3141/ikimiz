@@ -1,6 +1,8 @@
 // "İkimiz" günlük ritüel içerikleri: günlük sorular, ruh halleri, hediye fikirleri.
 // Günün sorusu yılın günü sırasına göre sabit seçilir; iki kişi de aynı soruyu görür.
 
+import type { ArtName } from "@/lib/art/art";
+
 export const DAILY_QUESTIONS: string[] = [
   "Bugün seni en çok mutlu eden şey neydi?",
   "İlk tanıştığımızda bende senin dikkatini en çok çeken neydi?",
@@ -125,25 +127,25 @@ export const DAILY_QUESTIONS: string[] = [
   "Bugün bana beş kelimeyle nasıl hissettiğini söyle?",
 ];
 
-// Ruh halleri: emoji + Türkçe etiket + renk sınıfları
+// Ruh halleri: çizim + Türkçe etiket + renk sınıfları
 export interface MoodOption {
   key: string;
-  emoji: string;
+  art: ArtName;
   label: string;
   className: string; // kart arkaplan / metin sınıfı
 }
 
 export const MOODS: MoodOption[] = [
-  { key: "asik", emoji: "😍", label: "Aşık", className: "bg-rose-500/10 text-rose-600" },
-  { key: "mutlu", emoji: "😊", label: "Mutlu", className: "bg-emerald-500/10 text-emerald-600" },
-  { key: "enerjik", emoji: "⚡", label: "Enerjik", className: "bg-amber-500/10 text-amber-600" },
-  { key: "rahat", emoji: "😌", label: "Rahat", className: "bg-teal-500/10 text-teal-600" },
-  { key: "romantik", emoji: "🥰", label: "Romantik", className: "bg-pink-500/10 text-pink-600" },
-  { key: "yorgun", emoji: "😴", label: "Yorgun", className: "bg-slate-500/10 text-slate-600" },
-  { key: "stresli", emoji: "😵‍💫", label: "Stresli", className: "bg-orange-500/10 text-orange-600" },
-  { key: "uzgun", emoji: "🥺", label: "Uzgun", className: "bg-blue-500/10 text-blue-600" },
-  { key: "huzurlu", emoji: "🕊️", label: "Huzurlu", className: "bg-cyan-500/10 text-cyan-600" },
-  { key: "heyecanli", emoji: "🤩", label: "Heyecanlı", className: "bg-fuchsia-500/10 text-fuchsia-600" },
+  { key: "asik", art: "yuz-asik", label: "Aşık", className: "bg-rose-500/10 text-rose-600" },
+  { key: "mutlu", art: "yuz-mutlu", label: "Mutlu", className: "bg-emerald-500/10 text-emerald-600" },
+  { key: "enerjik", art: "simsek", label: "Enerjik", className: "bg-amber-500/10 text-amber-600" },
+  { key: "rahat", art: "yuz-rahat", label: "Rahat", className: "bg-teal-500/10 text-teal-600" },
+  { key: "romantik", art: "yuz-romantik", label: "Romantik", className: "bg-pink-500/10 text-pink-600" },
+  { key: "yorgun", art: "yuz-yorgun", label: "Yorgun", className: "bg-slate-500/10 text-slate-600" },
+  { key: "stresli", art: "yuz-stresli", label: "Stresli", className: "bg-orange-500/10 text-orange-600" },
+  { key: "uzgun", art: "yuz-ozleyen", label: "Uzgun", className: "bg-blue-500/10 text-blue-600" },
+  { key: "huzurlu", art: "filiz", label: "Huzurlu", className: "bg-cyan-500/10 text-cyan-600" },
+  { key: "heyecanli", art: "yuz-heyecanli", label: "Heyecanlı", className: "bg-fuchsia-500/10 text-fuchsia-600" },
 ];
 
 export function moodByKey(key: string): MoodOption | undefined {

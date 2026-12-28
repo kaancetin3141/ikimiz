@@ -2,6 +2,7 @@
 
 // O mu Bu mu?: 16 seçenekli turnuva — 16 → 8 → 4 → 2 → Şampiyon
 
+import { Art } from "@/components/ikimiz/art/art";
 import { useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Crown, RotateCcw, Swords, Trophy } from "lucide-react";
@@ -119,18 +120,18 @@ export function OmuGame({ onBack }: { onBack: () => void }) {
               onClick={() => pickCategory(c.id)}
               className="rounded-2xl border bg-card p-4 text-center hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5"
             >
-              <div className="text-3xl">{c.emoji}</div>
+              <div className="text-3xl"><Art name={c.art} /></div>
               <p className="mt-1.5 text-sm font-semibold">{c.title}</p>
               {champions[c.id] && (
                 <p className="text-[10px] text-primary mt-1 truncate">
-                  👑 {champions[c.id]}
+                  <Art name="tac" /> {champions[c.id]}
                 </p>
               )}
             </button>
           ))}
         </div>
         <p className="text-xs text-muted-foreground text-center">
-          👑 işareti o kategoride en son seçtiğiniz şampiyonu gösterir.
+          <Art name="tac" /> işareti o kategoride en son seçtiğiniz şampiyonu gösterir.
         </p>
       </GameShell>
     );
@@ -151,7 +152,7 @@ export function OmuGame({ onBack }: { onBack: () => void }) {
               <p className="text-xs uppercase tracking-widest text-muted-foreground">Şampiyon</p>
               <p className="font-display text-4xl font-bold">{champion}</p>
               <p className="text-sm text-muted-foreground">
-                {cat.emoji} {cat.title} kategorisinin tartışmasız kazananı
+                <Art name={cat.art} /> {cat.title} kategorisinin tartışmasız kazananı
               </p>
               <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
                 <Button variant="outline" onClick={() => pickCategory(cat.id)}>

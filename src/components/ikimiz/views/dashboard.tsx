@@ -1,5 +1,6 @@
 "use client";
 
+import { Art } from "@/components/ikimiz/art/art";
 import { useMemo } from "react";
 import { motion } from "framer-motion";
 import {
@@ -254,12 +255,12 @@ export function DashboardView() {
                 </div>
                 <div className="mt-3 space-y-2">
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="text-lg leading-none">{myMood ? moodByKey(myMood.mood)?.emoji : "·"}</span>
+                    <span className="text-lg leading-none">{myMood ? <Art name={moodByKey(myMood.mood)?.art ?? "yuz-duz"} /> : "·"}</span>
                     <span className="text-muted-foreground">Sen:</span>
                     <span className="font-medium">{myMood ? moodByKey(myMood.mood)?.label ?? "—" : "Henüz seçmedin"}</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="text-lg leading-none">{partnerMoodCfg?.emoji ?? "·"}</span>
+                    <span className="text-lg leading-none">{partnerMoodCfg ? <Art name={partnerMoodCfg.art} /> : "·"}</span>
                     <span className="text-muted-foreground">{couple?.partner?.name ?? "Partnerin"}:</span>
                     <span className="font-medium">
                       {partnerMood ? partnerMoodCfg?.label ?? "—" : "Henüz paylaşmadı"}
@@ -286,7 +287,7 @@ export function DashboardView() {
                 {partnerLoc ? (
                   <div className="mt-3 flex items-center gap-3">
                     <span className="text-3xl leading-none" aria-hidden="true">
-                      {partnerStatus?.emoji ?? "📍"}
+                      <Art name={partnerStatus?.art ?? "pin"} />
                     </span>
                     <div className="min-w-0">
                       <p className="font-semibold">{partnerStatus?.label ?? "Konum paylaştı"}</p>

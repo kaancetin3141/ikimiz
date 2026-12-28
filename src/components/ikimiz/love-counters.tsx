@@ -1,5 +1,6 @@
 "use client";
 
+import { Art } from "@/components/ikimiz/art/art";
 import { useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Flame } from "lucide-react";
@@ -80,7 +81,7 @@ export function LoveCounters() {
                 className="flex min-h-[44px] flex-col items-center justify-center gap-1.5 rounded-2xl border bg-gradient-to-b from-muted/40 to-transparent px-3 py-4 transition-all hover:border-primary/40 hover:shadow-sm"
               >
                 <span className="text-3xl leading-none" aria-hidden="true">
-                  {c.emoji}
+                  <Art name={c.art} />
                 </span>
                 <span className="font-display text-2xl font-bold leading-none">{today}</span>
                 <span className="text-[11px] font-medium text-muted-foreground">{c.label}</span>

@@ -19,10 +19,10 @@ import type {
 // ---------- Sinir Krizi mi? Biter mi? ----------
 
 export const SINIR_KRIZI_PACKS: TolerancePackDef[] = [
-  { id: "flort", title: "Flört", emoji: "🌷", desc: "Tanışma döneminde sabır sınırı" },
-  { id: "sevgili", title: "Sevgili", emoji: "💑", desc: "İlişkinin ortalama gündemi" },
-  { id: "ayni-ev", title: "Aynı Ev", emoji: "🏠", desc: "Bir çatı altında dayanma gücü" },
-  { id: "aile", title: "Aile & Çevre", emoji: "👨‍👩‍👧", desc: "Aile ve arkadaş sınırları" },
+  { id: "flort", title: "Flört", art: "lale", desc: "Tanışma döneminde sabır sınırı" },
+  { id: "sevgili", title: "Sevgili", art: "cift", desc: "İlişkinin ortalama gündemi" },
+  { id: "ayni-ev", title: "Aynı Ev", art: "ev", desc: "Bir çatı altında dayanma gücü" },
+  { id: "aile", title: "Aile & Çevre", art: "aile", desc: "Aile ve arkadaş sınırları" },
 ];
 
 export const SINIR_KRIZI_ITEMS: ToleranceItem[] = [
@@ -142,7 +142,7 @@ export const CHALLENGE_MODES: ChallengeMode[] = [
   {
     id: "romantik",
     title: "Romantik",
-    emoji: "🥰",
+    art: "yuz-romantik",
     desc: "Kalbi ısıtan sorular, hız gerekiyor!",
     levels: [
       "Partnerinde en sevdiğin 5 şeyi söyle",
@@ -155,7 +155,7 @@ export const CHALLENGE_MODES: ChallengeMode[] = [
   {
     id: "cilveli",
     title: "Cilveli",
-    emoji: "😏",
+    art: "yuz-gozluk",
     desc: "Biraz laf, biraz bakış...",
     levels: [
       "Partnerinin sana dokunduğunda eridiğin 5 yer",
@@ -168,7 +168,7 @@ export const CHALLENGE_MODES: ChallengeMode[] = [
   {
     id: "atesli",
     title: "Ateşli",
-    emoji: "🔥",
+    art: "alev",
     desc: "Ter döktüren sorular, hızlı ol!",
     levels: [
       "Onun üzerinde en çok beğendiğin 5 şey",
@@ -180,7 +180,7 @@ export const CHALLENGE_MODES: ChallengeMode[] = [
   {
     id: "komik",
     title: "Komik",
-    emoji: "🤣",
+    art: "yuz-kahkaha",
     desc: "Gülmekten süre bitecek!",
     levels: [
       "Partnerinin en komik 5 huyu",
@@ -198,25 +198,25 @@ export const DRAW_CATEGORIES: DrawCategory[] = [
   {
     id: "kolay",
     title: "Kolay",
-    emoji: "🧸",
+    art: "ayicik",
     words: ["Balon", "Ayakkabı", "Şemsiye", "Güneş", "Kitap", "Kalem", "Gözlük", "Saat", "Anahtar", "Çanta", "Yıldız", "Çiçek"],
   },
   {
     id: "eylem",
     title: "Eylemler",
-    emoji: "🏃",
+    art: "kosu",
     words: ["Yüzme", "Dans etme", "Uçak binmek", "Halat çekme", "Basket atma", "Diş fırçalama", "Yemek pişirme", "Şarkı söyleme", "Kahve içme", "Kitap okuma"],
   },
   {
     id: "yemek",
     title: "Yemekler",
-    emoji: "🍕",
+    art: "pizza",
     words: ["Pizza", "Hamburger", "Simit", "Karpuz", "Makarna", "Dondurma", "Kebap", "Mısır", "Baklava", "Patates kızartması"],
   },
   {
     id: "cift",
     title: "Çift Modu",
-    emoji: "💕",
+    art: "kalpler",
     words: ["İlk öpücük", "Kavga etmek", "Romantik akşam yemeği", "Sarmaş doluş uyumak", "Hediye vermek", "Trafikte el ele", "Sinema randevusu", "Plajda ayak izleri"],
   },
 ];
@@ -227,25 +227,25 @@ export const TIER_CATEGORIES: TierCategory[] = [
   {
     id: "tatli",
     title: "Tatlılar",
-    emoji: "🍮",
+    art: "puding",
     items: ["Baklava", "Künefe", "Sütlaç", "Dondurma", "Profiterol", "Lokma", "Cheesecake", "Aşure"],
   },
   {
     id: "fastfood",
     title: "Fast Food",
-    emoji: "🍔",
+    art: "burger",
     items: ["Hamburger", "Pizza", "Döner", "Lahmacun", "Tavuk şinitzel", "Islak hamburger", "Kumpir", "Tost"],
   },
   {
     id: "dizi",
     title: "Dizi Türleri",
-    emoji: "📺",
+    art: "tv",
     items: ["Komedi", "Gerilim", "Romantik", "Aksiyon", "Polisiye", "Bilim Kurgu", "Fantastik", "Belgesel"],
   },
   {
     id: "tatil",
     title: "Tatil Stili",
-    emoji: "🏖️",
+    art: "plaj",
     items: ["Deniz tatili", "Dağ evi", "Şehir turu", "Kamp", "Kaplıca", "Ada turu", "Festival", "Yurt gezisi"],
   },
 ];
@@ -253,10 +253,10 @@ export const TIER_CATEGORIES: TierCategory[] = [
 // ---------- Cevabını Tahmin Et ----------
 
 export const GUESS_PACKS: GuessPackDef[] = [
-  { id: "yemek", title: "Yemek & Yaşam", emoji: "🍽️", desc: "Günlük alışkanlıklar ve zevkler" },
-  { id: "seyahat", title: "Seyahat", emoji: "✈️", desc: "Yol, tatil ve macera tercihleri" },
-  { id: "iliski", title: "İlişki", emoji: "💗", desc: "İkinize özel romantik kararlar" },
-  { id: "vahsi", title: "Vahşi Kararlar", emoji: "🐊", desc: "Saçma senaryolar, ciddi cevaplar" },
+  { id: "yemek", title: "Yemek & Yaşam", art: "tabak", desc: "Günlük alışkanlıklar ve zevkler" },
+  { id: "seyahat", title: "Seyahat", art: "ucak", desc: "Yol, tatil ve macera tercihleri" },
+  { id: "iliski", title: "İlişki", art: "kalp", desc: "İkinize özel romantik kararlar" },
+  { id: "vahsi", title: "Vahşi Kararlar", art: "timsah", desc: "Saçma senaryolar, ciddi cevaplar" },
 ];
 
 export const GUESS_QUESTIONS: GuessQuestion[] = [
@@ -307,7 +307,7 @@ export const TRIVIA_CATEGORIES: TriviaCategory[] = [
   {
     id: "genel",
     title: "Genel Kültür",
-    emoji: "🌍",
+    art: "dunya",
     questions: [
       { q: "Türkiye'nin en kalabalık şehri hangisidir?", options: ["Ankara", "İstanbul", "İzmir", "Bursa"], answer: 1 },
       { q: "Dünyanın en büyük okyanusu hangisidir?", options: ["Atlantik", "Hint", "Pasifik", "Arktik"], answer: 2 },
@@ -324,7 +324,7 @@ export const TRIVIA_CATEGORIES: TriviaCategory[] = [
   {
     id: "dizi-film",
     title: "Dizi & Film",
-    emoji: "🎬",
+    art: "klaket",
     questions: [
       { q: "GORA filminin yönetmeni kimdir?", options: ["Yılmaz Erdoğan", "Cem Yılmaz", "Recep İvedik", "Ata Demirer"], answer: 1 },
       { q: "'Babam ve Oğlum' filminde babayı kim canlandırır?", options: ["Çetin Tekindor", "Fikret Kuşkan", "Haluk Bilginer", "Erdal Beşikçioğlu"], answer: 1 },
@@ -341,7 +341,7 @@ export const TRIVIA_CATEGORIES: TriviaCategory[] = [
   {
     id: "tarih",
     title: "Tarih",
-    emoji: "🏛️",
+    art: "sutun",
     questions: [
       { q: "İstanbul hangi yıl fethedildi?", options: ["1453", "1492", "1071", "1299"], answer: 0 },
       { q: "Türkiye Cumhuriyeti hangi yıl kuruldu?", options: ["1919", "1920", "1923", "1924"], answer: 2 },
@@ -358,7 +358,7 @@ export const TRIVIA_CATEGORIES: TriviaCategory[] = [
   {
     id: "coğrafya",
     title: "Coğrafya",
-    emoji: "🗺️",
+    art: "harita",
     questions: [
       { q: "Türkiye'nin en yüksek dağı hangisidir?", options: ["Erciyes", "Ağrı", "Uludağ", "Kaçkar"], answer: 1 },
       { q: "Dünyanın en kalabalık ülkesi hangisidir?", options: ["Çin", "Hindistan", "ABD", "Endonezya"], answer: 1 },
@@ -375,7 +375,7 @@ export const TRIVIA_CATEGORIES: TriviaCategory[] = [
   {
     id: "spor",
     title: "Spor",
-    emoji: "⚽",
+    art: "top",
     questions: [
       { q: "Türkiye Süper Lig'de en çok şampiyon olan takım hangisidir?", options: ["Galatasaray", "Fenerbahçe", "Beşiktaş", "Trabzonspor"], answer: 0 },
       { q: "FIFA Dünya Kupası kaç yılda bir düzenlenir?", options: ["2", "3", "4", "5"], answer: 2 },
@@ -394,18 +394,18 @@ export const TRIVIA_CATEGORIES: TriviaCategory[] = [
 // ---------- Burç Uyumu ----------
 
 export const ZODIAC_SIGNS: ZodiacSign[] = [
-  { id: "koc", name: "Koç", emoji: "♈", element: "ates", traits: "Cesur, öncü, sabırsız" },
-  { id: "boga", name: "Boğa", emoji: "♉", element: "toprak", traits: "Kararlı, sadık, inatçı" },
-  { id: "ikizler", name: "İkizler", emoji: "♊", element: "hava", traits: "Meraklı, esnek, konuşkan" },
-  { id: "yengec", name: "Yengeç", emoji: "♋", element: "su", traits: "Sevgi dolu, koruyucu, duygusal" },
-  { id: "aslan", name: "Aslan", emoji: "♌", element: "ates", traits: "Bereketli, özgüvenli, gösterişli" },
-  { id: "basak", name: "Başak", emoji: "♍", element: "toprak", traits: "Analitik, titiz, yardımsever" },
-  { id: "terazi", name: "Terazi", emoji: "♎", element: "hava", traits: "Dengeli, zarif, uzlaşmacı" },
-  { id: "akrep", name: "Akrep", emoji: "♏", element: "su", traits: "Tutkulu, derin, kıskanç" },
-  { id: "yay", name: "Yay", emoji: "♐", element: "ates", traits: "Özgür, iyimser, maceracı" },
-  { id: "oglak", name: "Oğlak", emoji: "♑", element: "toprak", traits: "Disiplinli, hedefli, ciddi" },
-  { id: "kova", name: "Kova", emoji: "♒", element: "hava", traits: "Yaratıcı, bağımsız, ilginç" },
-  { id: "balik", name: "Balık", emoji: "♓", element: "su", traits: "Hayalperest, şefkatli, hassas" },
+  { id: "koc", name: "Koç", art: "burc-koc", element: "ates", traits: "Cesur, öncü, sabırsız" },
+  { id: "boga", name: "Boğa", art: "burc-boga", element: "toprak", traits: "Kararlı, sadık, inatçı" },
+  { id: "ikizler", name: "İkizler", art: "burc-ikizler", element: "hava", traits: "Meraklı, esnek, konuşkan" },
+  { id: "yengec", name: "Yengeç", art: "burc-yengec", element: "su", traits: "Sevgi dolu, koruyucu, duygusal" },
+  { id: "aslan", name: "Aslan", art: "burc-aslan", element: "ates", traits: "Bereketli, özgüvenli, gösterişli" },
+  { id: "basak", name: "Başak", art: "burc-basak", element: "toprak", traits: "Analitik, titiz, yardımsever" },
+  { id: "terazi", name: "Terazi", art: "burc-terazi", element: "hava", traits: "Dengeli, zarif, uzlaşmacı" },
+  { id: "akrep", name: "Akrep", art: "burc-akrep", element: "su", traits: "Tutkulu, derin, kıskanç" },
+  { id: "yay", name: "Yay", art: "burc-yay", element: "ates", traits: "Özgür, iyimser, maceracı" },
+  { id: "oglak", name: "Oğlak", art: "burc-oglak", element: "toprak", traits: "Disiplinli, hedefli, ciddi" },
+  { id: "kova", name: "Kova", art: "burc-kova", element: "hava", traits: "Yaratıcı, bağımsız, ilginç" },
+  { id: "balik", name: "Balık", art: "burc-balik", element: "su", traits: "Hayalperest, şefkatli, hassas" },
 ];
 
 // Uyum matrisi (0-100). Yarıçap, Kova'ya kadar olan satırlar; matris simetriktir.
@@ -435,7 +435,7 @@ export const KNOWLEDGE_WORLDS: KnowledgeWorld[] = [
   {
     id: "kadin-dunyasi",
     title: "Kadınlar Dünyası",
-    emoji: "💄",
+    art: "ruj",
     desc: "Partnerin bu şeyleri biliyor mu? Sen göster, o açıkla, sen hakem ol.",
     items: [
       "Fondöten nedir, nereye sürülür?",
@@ -458,7 +458,7 @@ export const KNOWLEDGE_WORLDS: KnowledgeWorld[] = [
   {
     id: "erkek-dunyasi",
     title: "Erkekler Dünyası",
-    emoji: "⚽",
+    art: "top",
     desc: "Partnerin erkekler dünyasından ne kadar anlıyor? Sen göster, o açıkla, sen hakem ol.",
     items: [
       "Ofsayt nedir, ne zaman verilir?",

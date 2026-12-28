@@ -31,7 +31,7 @@ export async function PATCH(req: Request) {
 
   if (liveDevice && !before?.liveDevice) {
     notifyPartner(user, {
-      title: "Canlı konum 📍",
+      title: "Canlı konum",
       body: `${user.name} canlı konumunu seninle paylaşıyor.`,
       tag: "live",
       view: "location",

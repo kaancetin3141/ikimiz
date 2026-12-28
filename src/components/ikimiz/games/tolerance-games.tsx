@@ -29,8 +29,8 @@ export function SinirKriziGame({ onBack }: { onBack: () => void }) {
         options: SINIR_OPTIONS,
         items: SINIR_KRIZI_ITEMS,
         packs: SINIR_KRIZI_PACKS,
-        emojiSame: "🤝",
-        emojiDiff: "⚡",
+        artSame: "tokalasma",
+        artDiff: "simsek",
         scoreLabel: "Sertlik skoru",
         verdicts: SINIR_VERDICTS,
       }}
@@ -48,8 +48,8 @@ export function KacKizarsinGame({ onBack }: { onBack: () => void }) {
         intro: "Partnerin seni bütünüyle incitmeden bunu yapar...",
         slider: { label: "Bu durum seni kaç kızartır?" },
         items: KAC_KIZARSIN_ITEMS,
-        emojiSame: "😤",
-        emojiDiff: "🤔",
+        artSame: "yuz-kizgin",
+        artDiff: "yuz-dusunen",
         scoreLabel: "Kızgınlık ortalaması",
         verdicts: [
           { min: 70, text: "Kızgınlık tavan: bu konuşulmalı, hatta tartışılmalı!" },
@@ -83,8 +83,8 @@ export function UtanirmisinGame({ onBack }: { onBack: () => void }) {
         intro: "Partnerin toplum içinde bunu yapsa...",
         options: UTANIR_OPTIONS,
         items: UTANIR_MISIN_ITEMS,
-        emojiSame: "😳",
-        emojiDiff: "😂",
+        artSame: "yuz-utangac",
+        artDiff: "yuz-kahkaha",
         scoreLabel: "Utanç skoru",
         verdicts: UTANIR_VERDICTS,
       }}
@@ -113,8 +113,8 @@ export function AldatmakGame({ onBack }: { onBack: () => void }) {
         intro: "Bu davranış senin için aldatmak mı?",
         options: ALDATMAK_OPTIONS,
         items: ALDATMAK_ITEMS,
-        emojiSame: "🤝",
-        emojiDiff: "⚖️",
+        artSame: "tokalasma",
+        artDiff: "terazi",
         scoreLabel: "Katılık skoru",
         verdicts: ALDATMAK_VERDICTS,
       }}

@@ -2,6 +2,8 @@
 
 // Kelime ve beceri oyunları: Asmaca, Sıcak Soğuk, Kör Sıralama
 
+import { Art } from "@/components/ikimiz/art/art";
+import type { ArtName } from "@/lib/art/art";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, Flame, Heart, Puzzle, RotateCcw, Snowflake, Trophy } from "lucide-react";
@@ -74,7 +76,7 @@ export function AsmacaGame({ onBack }: { onBack: () => void }) {
               onClick={() => pickCategory(c.id)}
               className="rounded-2xl border bg-card p-4 text-center hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5"
             >
-              <div className="text-3xl">{c.emoji}</div>
+              <div className="text-3xl"><Art name={c.art} /></div>
               <p className="mt-1.5 text-sm font-semibold">{c.title}</p>
               <p className="text-[10px] text-muted-foreground">{c.words.length} kelime</p>
             </button>
@@ -149,7 +151,7 @@ export function AsmacaGame({ onBack }: { onBack: () => void }) {
         <Card className="border-emerald-600/40 bg-emerald-600/5">
           <CardContent className="p-8 text-center space-y-2">
             <Trophy className="h-8 w-8 mx-auto text-emerald-600" />
-            <p className="font-display text-2xl font-bold">Buldun! 🎉</p>
+            <p className="font-display text-2xl font-bold">Buldun!</p>
             <p className="text-lg font-semibold">{word}</p>
             <p className="text-xs text-muted-foreground">{lives} canın kaldı</p>
             <Button className="mt-2" onClick={() => startWord()}>
@@ -163,7 +165,7 @@ export function AsmacaGame({ onBack }: { onBack: () => void }) {
         <Card className="border-rose-600/40 bg-rose-600/5">
           <CardContent className="p-8 text-center space-y-2">
             <Puzzle className="h-8 w-8 mx-auto text-rose-600" />
-            <p className="font-display text-2xl font-bold">Kalpler bitti 💔</p>
+            <p className="font-display text-2xl font-bold">Kalpler bitti</p>
             <p className="text-sm text-muted-foreground">
               Kelime: <strong className="text-foreground">{word}</strong>
             </p>
@@ -185,13 +187,13 @@ export function AsmacaGame({ onBack }: { onBack: () => void }) {
 
 // ---------- Sıcak Soğuk ----------
 
-function heatFeedback(diff: number): { label: string; emoji: string; className: string } {
-  if (diff <= 3) return { label: "Ateş gibi!", emoji: "🔥", className: "text-rose-600" };
-  if (diff <= 10) return { label: "Çok sıcak", emoji: "🌡️", className: "text-orange-500" };
-  if (diff <= 25) return { label: "Sıcak", emoji: "😊", className: "text-amber-600" };
-  if (diff <= 45) return { label: "Ilık", emoji: "😐", className: "text-teal-600" };
-  if (diff <= 70) return { label: "Serin", emoji: "🥶", className: "text-cyan-700" };
-  return { label: "Buz gibi soğuk", emoji: "❄️", className: "text-sky-700" };
+function heatFeedback(diff: number): { label: string; art: ArtName; className: string } {
+  if (diff <= 3) return { label: "Ateş gibi!", art: "alev", className: "text-rose-600" };
+  if (diff <= 10) return { label: "Çok sıcak", art: "termometre", className: "text-orange-500" };
+  if (diff <= 25) return { label: "Sıcak", art: "yuz-mutlu", className: "text-amber-600" };
+  if (diff <= 45) return { label: "Ilık", art: "yuz-duz", className: "text-teal-600" };
+  if (diff <= 70) return { label: "Serin", art: "kartanesi", className: "text-cyan-700" };
+  return { label: "Buz gibi soğuk", art: "kartanesi", className: "text-sky-700" };
 }
 
 export function SicakSogukGame({ onBack }: { onBack: () => void }) {
@@ -314,7 +316,7 @@ export function SicakSogukGame({ onBack }: { onBack: () => void }) {
                         >
                           <span className="font-mono">{h.value}</span>
                           <span className={cn("flex items-center gap-1", heat.className)}>
-                            {heat.emoji} {heat.label}
+                            <Art name={heat.art} /> {heat.label}
                           </span>
                         </motion.div>
                       </AnimatePresence>
@@ -331,7 +333,7 @@ export function SicakSogukGame({ onBack }: { onBack: () => void }) {
         <Card className="border-emerald-600/40 bg-emerald-600/5">
           <CardContent className="p-8 text-center space-y-3">
             <Trophy className="h-8 w-8 mx-auto text-emerald-600" />
-            <p className="font-display text-2xl font-bold">Buldun! 🎉</p>
+            <p className="font-display text-2xl font-bold">Buldun!</p>
             <p className="text-sm text-muted-foreground">
               Gizli sayı <strong className="text-foreground font-display text-lg">{secret}</strong> · {history.length} tahminde
             </p>
@@ -344,7 +346,7 @@ export function SicakSogukGame({ onBack }: { onBack: () => void }) {
         <Card className="border-rose-600/40 bg-rose-600/5">
           <CardContent className="p-8 text-center space-y-3">
             <Snowflake className="h-8 w-8 mx-auto text-rose-600" />
-            <p className="font-display text-2xl font-bold">8 tahmin bitti ❄️</p>
+            <p className="font-display text-2xl font-bold">8 tahmin bitti</p>
             <p className="text-sm text-muted-foreground">
               Gizli sayı <strong className="text-foreground font-display text-lg">{secret}</strong> idi
             </p>
@@ -466,7 +468,7 @@ export function KorSiralamaGame({ onBack }: { onBack: () => void }) {
             <p className="font-display text-3xl font-bold">{placedCount} sayı dizdin</p>
             <p className="text-sm text-muted-foreground">
               {placedCount === KOR_TOTAL
-                ? "Mükemmel! Tüm kutular doğru sıralandı 🎉"
+                ? "Mükemmel! Tüm kutular doğru sıralandı"
                 : "Sıra bozuldu! Bir dahaki sefere daha dikkatli."}
             </p>
             <Button className="mt-1" onClick={newGame}>

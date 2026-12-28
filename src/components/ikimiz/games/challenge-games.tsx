@@ -2,6 +2,8 @@
 
 // 5-4-3-2-1 Sevgili Challenge + Erkeklerin/Kadınların Bilemeyeceği Şeyler
 
+import type { ArtName } from "@/lib/art/art";
+import { Art } from "@/components/ikimiz/art/art";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Timer, Trophy, X } from "lucide-react";
@@ -88,7 +90,7 @@ export function Challenge54321Game({ onBack }: { onBack: () => void }) {
               onClick={() => pickMode(m.id)}
               className="rounded-2xl border bg-card p-5 text-left hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5 flex items-center gap-4"
             >
-              <div className="text-3xl shrink-0">{m.emoji}</div>
+              <div className="text-3xl shrink-0"><Art name={m.art} /></div>
               <div className="min-w-0">
                 <h3 className="font-semibold">{m.title}</h3>
                 <p className="mt-0.5 text-xs text-muted-foreground">{m.desc}</p>
@@ -231,7 +233,7 @@ export function BilmeceGame({ onBack }: { onBack: () => void }) {
                 onClick={() => pick(w.id, false)}
                 className="w-full rounded-2xl border bg-card p-5 text-left hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5 flex items-center gap-4"
               >
-                <div className="text-3xl shrink-0">{w.emoji}</div>
+                <div className="text-3xl shrink-0"><Art name={w.art} /></div>
                 <div className="min-w-0">
                   <h3 className="font-semibold">{w.title}</h3>
                   <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">{w.desc}</p>
@@ -248,19 +250,19 @@ export function BilmeceGame({ onBack }: { onBack: () => void }) {
     );
   }
 
-  const result =
+  const result: { art: ArtName; title: string; text: string } =
     knows >= deck.length * 0.7
-      ? { emoji: "🏆", title: "Uzman Seviyesi", text: `${guesser} dünyayı neredeyse biliyor, imkan!` }
+      ? { art: "kupa", title: "Uzman Seviyesi", text: `${guesser} dünyayı neredeyse biliyor, imkan!` }
       : knows >= deck.length * 0.4
-        ? { emoji: "🙂", title: "Fena Değil", text: "Bir kısmını biliyor; kalanına haftada bir ders verilir." }
-        : { emoji: "🫠", title: "Sıfır Çekiyor", text: "Hiç bilmiyor! Bu dünyaya giriş dersi lütfen." };
+        ? { art: "yuz-mutlu", title: "Fena Değil", text: "Bir kısmını biliyor; kalanına haftada bir ders verilir." }
+        : { art: "yuz-stresli", title: "Sıfır Çekiyor", text: "Hiç bilmiyor! Bu dünyaya giriş dersi lütfen." };
 
   return (
     <GameShell title={`Bilemeyeceği Şeyler · ${world.title}`} onBack={reset}>
       {phase === "done" ? (
         <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-transparent">
           <CardContent className="p-8 text-center space-y-3">
-            <div className="text-4xl">{result.emoji}</div>
+            <div className="text-4xl"><Art name={result.art} /></div>
             <p className="font-display text-3xl font-bold">{result.title}</p>
             <p className="font-display text-2xl font-bold text-primary">
               {knows}/{deck.length}
@@ -294,7 +296,7 @@ export function BilmeceGame({ onBack }: { onBack: () => void }) {
           </div>
           <Card>
             <CardContent className="p-8 text-center min-h-32 flex flex-col items-center justify-center gap-3">
-              <p className="text-xs uppercase tracking-widest text-muted-foreground">{world.emoji} {shower} okur</p>
+              <p className="text-xs uppercase tracking-widest text-muted-foreground"><Art name={world.art} /> {shower} okur</p>
               <motion.p key={idx} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="font-display text-lg sm:text-xl font-semibold leading-relaxed">
                 {deck[idx]}
               </motion.p>

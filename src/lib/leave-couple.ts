@@ -5,6 +5,8 @@ import { generateInviteCode } from "@/lib/session-user";
 export async function leaveCouple(tx: Prisma.TransactionClient, userId: string, coupleId: string) {
   await tx.user.update({ where: { id: userId }, data: { coupleId: null } });
   await tx.locationShare.deleteMany({ where: { coupleId, userId } });
+  // Yarım kalan oyunlar iki kişiye bağlıdır
+  await tx.gameSession.deleteMany({ where: { coupleId } });
   // Paylaşım izinleri kişiye değil bu eşleşmeye verilmişti; yeni eşleşmede kapalı başlar
   await tx.presence.deleteMany({ where: { userId } });
   if ((await tx.user.count({ where: { coupleId } })) === 0) {

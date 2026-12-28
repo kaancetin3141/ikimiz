@@ -3,6 +3,8 @@
 // Terleten Sorular: Biri soruyu sesli cevaplar, diğeri terletme puanı verir.
 // Sonunda "ter profili" çıkar.
 
+import { Art } from "@/components/ikimiz/art/art";
+import type { ArtName } from "@/lib/art/art";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeftRight, Droplets } from "lucide-react";
@@ -18,12 +20,12 @@ type Phase = "me" | "pass" | "partner" | "reveal" | "done";
 
 const RATE_KEYS: SweatRating[] = ["rahat", "terledi", "sirilsiklam"];
 
-function profile(total: number, count: number): { emoji: string; title: string; text: string } {
+function profile(total: number, count: number): { art: ArtName; title: string; text: string } {
   const avg = count > 0 ? total / count : 0;
-  if (avg < 0.4) return { emoji: "😎", title: "Buz Gibi", text: "Hiçbir soru terini dökemiyor. Buzdan adam/bayan sensin!" };
-  if (avg < 0.9) return { emoji: "🙂", title: "Damla Damla", text: "Ortalama bir terletme seviyesi. Zor soruları raconla geçiyorsun." };
-  if (avg < 1.4) return { emoji: "😅", title: "Terli Tarak", text: "Oldukça terledin! Partnerin tuhaflarını iyi biliyor." };
-  return { emoji: "💦", title: "Su Deposu", text: "Tam ter somonları! Bu sorular seni tamamen bitirdi." };
+  if (avg < 0.4) return { art: "yuz-gozluk", title: "Buz Gibi", text: "Hiçbir soru terini dökemiyor. Buzdan adam/bayan sensin!" };
+  if (avg < 0.9) return { art: "yuz-mutlu", title: "Damla Damla", text: "Ortalama bir terletme seviyesi. Zor soruları raconla geçiyorsun." };
+  if (avg < 1.4) return { art: "yuz-ter", title: "Terli Tarak", text: "Oldukça terledin! Partnerin tuhaflarını iyi biliyor." };
+  return { art: "damla", title: "Su Deposu", text: "Tam ter somonları! Bu sorular seni tamamen bitirdi." };
 }
 
 export function TerletenGame({ onBack }: { onBack: () => void }) {
@@ -76,7 +78,7 @@ export function TerletenGame({ onBack }: { onBack: () => void }) {
       {phase === "done" ? (
         <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-transparent">
           <CardContent className="p-8 text-center space-y-3">
-            <div className="text-4xl">{prof.emoji}</div>
+            <div className="text-4xl"><Art name={prof.art} /></div>
             <p className="font-display text-3xl font-bold">{prof.title}</p>
             <p className="font-display text-2xl font-bold text-primary">
               {total} <span className="text-sm font-normal text-muted-foreground">terletme puanı</span>
@@ -145,7 +147,7 @@ export function TerletenGame({ onBack }: { onBack: () => void }) {
                 <div className="grid grid-cols-3 gap-2">
                   {RATE_KEYS.map((k) => (
                     <Button key={k} variant="outline" className="h-20 flex-col gap-1" onClick={() => submit(k)}>
-                      <span className="text-2xl">{SWEAT_RATING_LABELS[k].emoji}</span>
+                      <span className="text-2xl"><Art name={SWEAT_RATING_LABELS[k].art} /></span>
                       <span className="text-xs font-semibold">{SWEAT_RATING_LABELS[k].label}</span>
                     </Button>
                   ))}
@@ -158,7 +160,7 @@ export function TerletenGame({ onBack }: { onBack: () => void }) {
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
               <Card className={rating === "sirilsiklam" ? "border-rose-500/50" : rating === "terledi" ? "border-amber-500/50" : "border-emerald-600/40"}>
                 <CardContent className="p-5 text-center space-y-2">
-                  <p className="text-4xl">{SWEAT_RATING_LABELS[rating].emoji}</p>
+                  <p className="text-4xl"><Art name={SWEAT_RATING_LABELS[rating].art} /></p>
                   <p className="font-semibold">{rater}: {SWEAT_RATING_LABELS[rating].label}</p>
                   <p className="text-xs text-muted-foreground">
                     {rating === "rahat"

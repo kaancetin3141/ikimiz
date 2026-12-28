@@ -3,6 +3,8 @@
 // Bilgi Yarışması (Quiz Night): Aynı soruları sırayla ikiniz cevaplarsınız,
 // her soruda ikinizin cevabı karşılaştırılır. En çok doğru bilen kazanır.
 
+import { Art } from "@/components/ikimiz/art/art";
+import type { ArtName } from "@/lib/art/art";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Trophy } from "lucide-react";
@@ -26,7 +28,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 interface Deck {
   catTitle: string;
-  catEmoji: string;
+  catArt: ArtName;
   questions: { q: string; options: string[]; answer: number }[];
 }
 
@@ -42,7 +44,7 @@ export function QuizNightGame({ onBack }: { onBack: () => void }) {
   function pickCategory(id: string) {
     const cat = TRIVIA_CATEGORIES.find((c) => c.id === id);
     if (!cat) return;
-    setDeck({ catTitle: cat.title, catEmoji: cat.emoji, questions: shuffle(cat.questions) });
+    setDeck({ catTitle: cat.title, catArt: cat.art, questions: shuffle(cat.questions) });
     setIdx(0);
     setMine(null);
     setTheirs(null);
@@ -92,7 +94,7 @@ export function QuizNightGame({ onBack }: { onBack: () => void }) {
               onClick={() => pickCategory(c.id)}
               className="rounded-2xl border bg-card p-5 text-left hover:border-primary/40 hover:shadow-sm transition-all hover:-translate-y-0.5 flex items-center gap-4"
             >
-              <div className="text-3xl shrink-0">{c.emoji}</div>
+              <div className="text-3xl shrink-0"><Art name={c.art} /></div>
               <div className="min-w-0">
                 <h3 className="font-semibold">{c.title}</h3>
                 <Badge variant="secondary" className="mt-2">{c.questions.length} soru</Badge>

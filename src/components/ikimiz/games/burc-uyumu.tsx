@@ -2,6 +2,8 @@
 
 // Burç Uyumu: İki burç seçilir; element uyumu + skor tablosuyla sonuç gösterilir.
 
+import { Art } from "@/components/ikimiz/art/art";
+import type { ArtName } from "@/lib/art/art";
 import { useState } from "react";
 import { Heart, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,12 +13,12 @@ import { GameShell } from "./shared";
 import { useIkimizStore } from "@/lib/store";
 import { ZODIAC_SIGNS, zodiacScore } from "@/lib/content/games-more";
 
-function verdict(score: number): { emoji: string; title: string; text: string } {
-  if (score >= 90) return { emoji: "💞", title: "Efsane Eşleşme", text: "Kozmos sizin için yazılmış! Bu kadar uyum nadir bulunur." };
-  if (score >= 80) return { emoji: "💗", title: "Yüksek Uyum", text: "Aranızda güçlü bir kimya var; enerjiler birbirini besliyor." };
-  if (score >= 70) return { emoji: "✨", title: "İyi Uyum", text: "Farklılıklarınız birbirini tamamlıyor; sağlam bir ikili." };
-  if (score >= 60) return { emoji: "🌱", title: "Geliştirilebilir", text: "Sabır ve iletişimle bu ilişki çiçek açar." };
-  return { emoji: "⚡", title: "Zorlu İkili", text: "Kıvılcım bol ama trafik de öyle. Konuşarak aşılır!" };
+function verdict(score: number): { art: ArtName; title: string; text: string } {
+  if (score >= 90) return { art: "kalpler", title: "Efsane Eşleşme", text: "Kozmos sizin için yazılmış! Bu kadar uyum nadir bulunur." };
+  if (score >= 80) return { art: "kalp", title: "Yüksek Uyum", text: "Aranızda güçlü bir kimya var; enerjiler birbirini besliyor." };
+  if (score >= 70) return { art: "parilti", title: "İyi Uyum", text: "Farklılıklarınız birbirini tamamlıyor; sağlam bir ikili." };
+  if (score >= 60) return { art: "filiz", title: "Geliştirilebilir", text: "Sabır ve iletişimle bu ilişki çiçek açar." };
+  return { art: "simsek", title: "Zorlu İkili", text: "Kıvılcım bol ama trafik de öyle. Konuşarak aşılır!" };
 }
 
 const ELEMENT_TEXT: Record<string, string> = {
@@ -74,7 +76,7 @@ export function BurcUyumuGame({ onBack }: { onBack: () => void }) {
                     isMine ? "border-primary bg-primary/10" : isTheirs ? "border-primary/60 bg-primary/5" : "bg-card"
                   }`}
                 >
-                  <div className="text-2xl">{s.emoji}</div>
+                  <div className="text-2xl"><Art name={s.art} /></div>
                   <div className="text-xs font-semibold mt-1">{s.name}</div>
                   {isMine && <div className="text-[10px] text-primary mt-0.5">Sen</div>}
                   {isTheirs && <div className="text-[10px] text-primary mt-0.5">{partnerName()}</div>}
@@ -89,17 +91,17 @@ export function BurcUyumuGame({ onBack }: { onBack: () => void }) {
             <CardContent className="p-8 text-center space-y-3">
               <div className="flex justify-center items-center gap-3">
                 <div className="text-center">
-                  <div className="text-4xl">{signA!.emoji}</div>
+                  <div className="text-4xl"><Art name={signA!.art} /></div>
                   <p className="text-sm font-semibold mt-1">{signA!.name}</p>
                 </div>
                 <Heart className="h-6 w-6 text-primary" />
                 <div className="text-center">
-                  <div className="text-4xl">{signB!.emoji}</div>
+                  <div className="text-4xl"><Art name={signB!.art} /></div>
                   <p className="text-sm font-semibold mt-1">{signB!.name}</p>
                 </div>
               </div>
               <p className="font-display text-5xl font-bold text-primary">{score}</p>
-              <p className="font-semibold">{v.emoji} {v.title}</p>
+              <p className="font-semibold"><Art name={v.art} /> {v.title}</p>
               <p className="text-sm text-muted-foreground">{v.text}</p>
             </CardContent>
           </Card>
