@@ -35,3 +35,44 @@ export function programState(
   const completed = days.filter((d) => d.mine && d.partner).length;
   return { days, completed, finished: completed === days.length, started };
 }
+
+/** "Bana en iyi gelen gün" seçimi de ChallengeDone'da durur: kişi başına tek anahtar, gün 0'dan sayılır. */
+export const programPickKey = (program: string, index: number) => `pr-${program}-secim-${index + 1}`;
+
+export interface ProgramSummary {
+  first: string;
+  last: string;
+  /** İkinizin aynı takvim gününde işaretlediği gün sayısı */
+  sameDay: number;
+  myPick: number | null;
+  /** Partnerin seçtiği belli olur ama hangisi olduğu ancak ikiniz de seçince açılır */
+  partnerPicked: boolean;
+  partnerPick: number | null;
+}
+
+/** Bitmiş programın ikinize birden gösterilen özeti; program bitmediyse null. */
+export function programSummary(program: Program, dones: ChallengeDoneInfo[], myId: string): ProgramSummary | null {
+  const marks = program.days.map((_, i) => dones.filter((d) => d.challengeKey === programDayKey(program.key, i)));
+  if (!marks.every((m) => m.some((d) => d.doneById === myId) && m.some((d) => d.doneById !== myId))) return null;
+  const dates = marks.map((m) => m.map((d) => dayKeyOf(new Date(d.doneAt))).sort());
+  const all = dates.flat().sort();
+  // Seçim değişirken eski kayıt bir an kalabilir: en son yazılan geçerlidir
+  const pickOf = (mine: boolean): number | null => {
+    const picks = dones
+      .filter((d) => (d.doneById === myId) === mine)
+      .map((d) => ({ i: program.days.findIndex((_, i) => programPickKey(program.key, i) === d.challengeKey), at: Date.parse(d.doneAt) }))
+      .filter((d) => d.i >= 0)
+      .sort((a, b) => b.at - a.at);
+    return picks[0]?.i ?? null;
+  };
+  const myPick = pickOf(true);
+  const partnerPick = pickOf(false);
+  return {
+    first: all[0],
+    last: all[all.length - 1],
+    sameDay: dates.filter((d) => d[0] === d[d.length - 1]).length,
+    myPick,
+    partnerPicked: partnerPick !== null,
+    partnerPick: myPick === null ? null : partnerPick,
+  };
+}
