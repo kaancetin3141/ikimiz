@@ -75,7 +75,7 @@ export function DashboardView() {
   const myMood = moods?.today.find((m) => m.userId === me?.id);
   const partnerName = couple?.partner?.name ?? "Partnerin";
   const totalChallenges = 32; // content/challenges.ts görev sayısı
-  const doneChallenges = challengeDones?.length ?? 0;
+  const doneChallenges = challengeDones?.filter((d) => !d.challengeKey.startsWith("pr-")).length ?? 0;
 
   const partnerLoc = location?.partner ?? null;
   const myLoc = location?.mine ?? null;
