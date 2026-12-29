@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Art } from "@/components/ikimiz/art/art";
 import { Burc2027Page, GrupBurcPage, KaderPage, RuyaPage, TarotPage } from "@/components/ikimiz/discover/fal";
+import { ProgramsPage } from "@/components/ikimiz/discover/programs";
 import { PAGES, PollsPage, SharePage, SuggestPage } from "@/components/ikimiz/discover/social";
 import { SurprisePage } from "@/components/ikimiz/discover/surprises";
 import { TestsPage } from "@/components/ikimiz/discover/tests";
@@ -18,6 +19,10 @@ interface Item {
 const shared = (kind: PageKind): Item => ({ ...PAGES[kind], Page: (p) => <SharePage kind={kind} {...p} /> });
 
 const SECTIONS: { title: string; items: Item[] }[] = [
+  {
+    title: "Birlikte ilerleyin",
+    items: [{ title: "Programlar", art: "filiz", desc: "5-7 günlük rehberli adımlar", Page: ProgramsPage }],
+  },
   {
     title: "Partnerine sürpriz",
     items: [

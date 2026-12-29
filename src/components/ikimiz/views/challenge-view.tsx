@@ -28,7 +28,8 @@ export function ChallengeView() {
   const myId = me?.id ?? "";
 
   const stats = useMemo(() => {
-    const list = challengeDones ?? [];
+    // Aynı tabloda program günleri de (pr-) durur, onlar burada sayılmaz
+    const list = (challengeDones ?? []).filter((d) => !d.challengeKey.startsWith("pr-"));
     const mineKeys = new Set(list.filter((d) => d.doneById === myId).map((d) => d.challengeKey));
     const partnerKeys = new Set(list.filter((d) => d.doneById !== myId).map((d) => d.challengeKey));
     const bothDoneCount = CHALLENGES.filter(

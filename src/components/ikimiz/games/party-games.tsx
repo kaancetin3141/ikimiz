@@ -5,7 +5,7 @@
 import { Art } from "@/components/ikimiz/art/art";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, CircleHelp, Dices, Pause, Play, RotateCcw, Sparkles, VolumeX } from "lucide-react";
+import { Check, CircleHelp, Dices, Pause, Play, RotateCcw, Sparkles, Timer, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -130,7 +130,7 @@ export function YasakliKelimeGame({ onBack }: { onBack: () => void }) {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <Badge variant={timer.left <= 10 ? "destructive" : "secondary"} className="font-mono text-sm">
-              ⏱ {timer.left}s
+              <Timer className="size-3.5" aria-hidden /> {timer.left}s
             </Badge>
             <div className="flex gap-2 text-xs">
               <span className="rounded-full bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 px-2.5 py-1">
@@ -358,7 +358,7 @@ export function SessizSinemaGame({ onBack }: { onBack: () => void }) {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <Badge variant={timer.left <= 10 ? "destructive" : "secondary"} className="font-mono text-sm">
-              ⏱ {timer.left}s
+              <Timer className="size-3.5" aria-hidden /> {timer.left}s
             </Badge>
             <div className="flex gap-2 text-xs">
               <span className="rounded-full bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 px-2.5 py-1">

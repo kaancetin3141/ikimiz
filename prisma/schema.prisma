@@ -45,6 +45,8 @@ model Couple {
   meetings       Meeting[]
   gameSessions   GameSession[]
   surprises      Surprise[]
+  calendarEvents CalendarEvent[]
+  expenses       Expense[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 }
@@ -270,6 +272,49 @@ model Meeting {
   note      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ---------- Ortak takvim ----------
+
+// Takvimden eklenen planlar; özel gün, buluşma ve anılar kendi tablolarından okunur
+model CalendarEvent {
+  id          String   @id @default(cuid())
+  coupleId    String
+  couple      Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  createdById String
+  title       String
+  // YYYY-MM-DD; saat dilimi kaymasın diye metin
+  dayKey      String
+  // SS:DD ya da tüm gün için null
+  time        String?
+  note        String?
+  weekly      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([coupleId, dayKey])
+}
+
+// ---------- Ortak harcamalar ----------
+
+model Expense {
+  id          String   @id @default(cuid())
+  coupleId    String
+  couple      Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  createdById String
+  paidById    String
+  // Harcamanın diğer tarafı; partner değişirse eski hesap yenisine karışmaz
+  otherId     String
+  title       String
+  // Kuruş
+  amount      Int
+  // "yemek" | "market" | "ev" | "eglence" | "ulasim" | "seyahat" | "hediye" | "diger" | "odesme"
+  category    String   @default("diger")
+  // "yari" | "tam" (tamamı diğer kişi adına)
+  split       String   @default("yari")
+  dayKey      String
+  createdAt   DateTime @default(now())
+
+  @@index([coupleId, dayKey])
 }
 
 // ---------- Canlı konum & son görülme ----------

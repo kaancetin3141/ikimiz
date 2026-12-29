@@ -17,6 +17,8 @@ export async function DELETE() {
     await tx.moodEntry.deleteMany({ where: { userId } });
     await tx.dailyAnswer.deleteMany({ where: { userId } });
     await tx.challengeDone.deleteMany({ where: { doneById: userId } });
+    await tx.calendarEvent.deleteMany({ where: { createdById: userId } });
+    await tx.expense.deleteMany({ where: { createdById: userId } });
     if (user.coupleId) await leaveCouple(tx, userId, user.coupleId);
     await tx.user.delete({ where: { id: userId } });
   });

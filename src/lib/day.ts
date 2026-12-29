@@ -3,6 +3,13 @@ const TR_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" })
 
 export const dayKeyOf = (d: Date): string => TR_DAY.format(d);
 
+/** Takvimde gerçekten var olan bir YYYY-MM-DD mi (2026-02-30 değildir) */
+export function isDayKey(key: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+  const d = new Date(`${key}T12:00:00Z`);
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === key;
+}
+
 /** Gün anahtarını n gün kaydırır. */
 export function shiftDay(key: string, n: number): string {
   const d = new Date(`${key}T12:00:00Z`);
