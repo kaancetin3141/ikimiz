@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { BLUFFS } from "@/lib/content/play-content";
-import { batak } from "./ihale";
+import { batak, batakAt } from "./ihale";
 import { gemi, randomFleet } from "./gemi";
 import { trickWinner, playable } from "./kart";
 import { king } from "./king";
-import { bestMelds, extend, okey } from "./okey";
+import { bestMelds, extend, okey, okeyAt } from "./okey";
 import { domino } from "./domino";
 import { pisti } from "./pisti";
 import { PLAY_GAMES } from "./registry";
@@ -91,6 +91,40 @@ describe("taş ve kart sayısı korunur", () => {
         expect(m.tiles.length).toBe(m.faces.length);
       }
     });
+  });
+});
+
+describe("hamleler tek tek gösterilir", () => {
+  test("batak: olaylardan kurulan ara hal, o anki masayla aynı", () => {
+    let old: any = null;
+    let n = 0;
+    playOut(batak, 11, (s) => {
+      const v = batak.view(s, 0);
+      if (old && old.handNo === v.handNo && v.ev.length > old.ev.length) {
+        const { trick, turn, bids, high, trump, taken } = old;
+        expect(batakAt(v, 0, old.ev.length)).toEqual({ trick, turn, bids, high, trump, taken });
+        n++;
+      }
+      old = structuredClone(v);
+    });
+    expect(n).toBeGreaterThan(50);
+  });
+  test("okey: ara hal aynı, çekilen taş yazılmaz", () => {
+    let old: any = null;
+    let n = 0;
+    playOut(okey, 7, (s) => {
+      const v = okey.view(s, 0);
+      expect(v.ev.every((e) => e.k !== "cek" || (e.tile === undefined && !e.put))).toBe(true);
+      if (old && old.handNo === v.handNo && v.ev.length > old.ev.length) {
+        const x = okeyAt(v, 0, old.ev.length);
+        expect(x).toMatchObject({ deck: old.deck, table: old.table, turn: old.turn, drawn: old.drawn });
+        expect(x.piles.map((p) => p.at(-1) ?? null)).toEqual(old.tops);
+        for (const o of old.others) expect([x.counts[o.seat], x.opened[o.seat]]).toEqual([o.count, o.opened]);
+        n++;
+      }
+      old = structuredClone(v);
+    });
+    expect(n).toBeGreaterThan(20);
   });
 });
 

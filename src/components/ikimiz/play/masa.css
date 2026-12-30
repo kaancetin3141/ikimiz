@@ -1,0 +1,291 @@
+/* 101 Okey ve Batak masası: ahşap çerçeve, kumaş, taş, ıstaka ve hareketler. Görseller: art/masa.py */
+
+.masa {
+  position: relative;
+  border-radius: 30px;
+  padding: 11px;
+  background: #4a2413 url("/oyun/ahsap.webp") center / 300px;
+  box-shadow:
+    inset 0 1.5px 1px rgb(255 214 170 / 0.45),
+    inset 0 -3px 5px rgb(0 0 0 / 0.55),
+    0 14px 28px -14px rgb(40 14 8 / 0.65);
+}
+.masa-kumas {
+  position: relative;
+  border-radius: 20px;
+  background: url("/oyun/kumas.webp") 0 0 / 128px, radial-gradient(ellipse 85% 75% at 50% 38%, var(--acik), var(--koyu));
+  box-shadow:
+    0 0 0 1.5px #d9a441,
+    inset 0 5px 16px rgb(0 0 0 / 0.55),
+    inset 0 0 50px rgb(0 0 0 / 0.25);
+  color: #fff;
+}
+.masa-cuha {
+  --acik: #23805a;
+  --koyu: #0b3f2c;
+}
+.masa-kadife {
+  --acik: #97264d;
+  --koyu: #470d28;
+}
+.masa-skor {
+  display: grid;
+  padding: 1px 8px 9px;
+  color: #ffeccb;
+  text-align: center;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.7);
+}
+
+/* Oyuncu */
+.koltuk-resim {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #fff7ea, #e6cfae);
+  box-shadow:
+    0 0 0 2.5px var(--halka, #d9a441),
+    0 4px 8px rgb(0 0 0 / 0.45);
+}
+.koltuk-sira .koltuk-resim::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 3px solid #ffd76a;
+  border-right-color: transparent;
+  animation: masa-don 1.5s linear infinite;
+}
+.koltuk-balon {
+  position: absolute;
+  z-index: 20;
+  top: -6px;
+  left: 50%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  border-radius: 99px;
+  padding: 2px 9px;
+  background: #fff6e2;
+  color: #4a1a10;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.4);
+  animation: masa-pat 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* Okey taşı: --t taşın genişliği */
+.tas {
+  --t: 38px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: var(--t);
+  height: calc(var(--t) * 1.36);
+  padding-top: calc(var(--t) * 0.13);
+  background: url("/oyun/tas.webp") center / 100% 100%;
+  filter: drop-shadow(0 1.5px 1.5px rgb(30 10 0 / 0.45));
+  transition: translate 0.16s ease-out;
+}
+.tas-kucuk {
+  --t: 25px;
+}
+.tas-sayi {
+  font-size: calc(var(--t) * 0.6);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 0.9),
+    0 -0.5px 0.5px rgb(0 0 0 / 0.35);
+}
+.tas svg {
+  width: calc(var(--t) * 0.32);
+  height: calc(var(--t) * 0.32);
+  margin-top: calc(var(--t) * 0.1);
+  filter: drop-shadow(0 0.8px 0 rgb(255 255 255 / 0.9));
+}
+.tas-okey::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 13%;
+  box-shadow:
+    inset 0 0 0 2px #e8a917,
+    0 0 9px 1px rgb(255 205 80 / 0.75);
+  background: linear-gradient(115deg, transparent 42%, rgb(255 255 255 / 0.85) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat;
+  animation: masa-parla 3.6s ease-in-out infinite;
+}
+.tas-secili {
+  translate: 0 -11px;
+  z-index: 6;
+}
+.tas-secili::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 15%;
+  box-shadow: 0 0 0 2.5px #e11d48;
+}
+
+.istaka .tas {
+  --t: var(--tas);
+}
+
+/* Istaka: her raf bir taş sırası; taşın altı öndeki dudağın arkasında kalır */
+.istaka {
+  /* Telefonda bir rafa dokuz taş sığar */
+  --tas: min(38px, (100vw - 56px) / 9);
+  --raf: calc(var(--tas) * 1.36 + 8px);
+  position: relative;
+  border-top: 8px solid #6b3a1f;
+  border-radius: 16px;
+  padding: 0 10px;
+  background: url("/oyun/raf.webp") 0 0 / 100% var(--raf) repeat-y;
+  box-shadow:
+    inset 0 2px 1px rgb(255 214 170 / 0.35),
+    0 12px 22px -12px rgb(40 14 8 / 0.7);
+}
+.istaka-sira {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 9px;
+  min-height: calc(var(--raf) * 2);
+  align-content: flex-start;
+}
+.istaka-sira > * {
+  height: var(--raf);
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 5px;
+}
+.istaka-dudak {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: url("/oyun/raf.webp") 0 0 / 100% var(--raf) repeat-y;
+  mask: linear-gradient(transparent calc(100% - 8px), #000 calc(100% - 8px)) 0 0 / 100% var(--raf) repeat-y;
+  border-radius: 0 0 16px 16px;
+}
+@media (min-width: 640px) {
+  .istaka {
+    --tas: 48px;
+  }
+  .masa .tas-kucuk {
+    --t: 30px;
+  }
+}
+.yuva {
+  border-radius: 7px;
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 0.5),
+    0 0 0 1px rgb(255 255 255 / 0.14);
+  background: rgb(0 0 0 / 0.16);
+}
+.cagir {
+  border-radius: 9px;
+  animation: masa-cagir 1.3s ease-in-out infinite;
+}
+
+/* Kart */
+.kart-don {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+}
+.kart-don > * {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.kart-don > :last-child {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+.kart-ac {
+  animation: masa-ac 0.46s ease-in-out;
+}
+
+.yagmur {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  pointer-events: none;
+  z-index: 25;
+}
+.yagmur img {
+  position: absolute;
+  top: -40px;
+  animation: masa-yag var(--s) cubic-bezier(0.4, 0.1, 0.7, 1) var(--g) both;
+}
+.masa-pat {
+  animation: masa-pat 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes masa-don {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes masa-pat {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+}
+@keyframes masa-parla {
+  0%,
+  55% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -40% 0;
+  }
+}
+@keyframes masa-cagir {
+  50% {
+    box-shadow:
+      0 0 0 3px rgb(255 215 106 / 0.95),
+      0 0 18px 5px rgb(255 215 106 / 0.5);
+  }
+}
+@keyframes masa-ac {
+  from {
+    transform: rotateY(180deg);
+  }
+}
+@keyframes masa-yag {
+  from {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(480px) rotate(var(--d));
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .masa *,
+  .masa *::before,
+  .masa *::after,
+  .tas,
+  .tas::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cagir {
+    box-shadow: 0 0 0 3px rgb(255 215 106 / 0.95);
+  }
+  .yagmur {
+    display: none;
+  }
+}

@@ -18,7 +18,12 @@ export interface TrickTable {
   turn: number;
 }
 
+/** Masada olanlar, sırasıyla: tahta botların hamlelerini bununla tek tek gösterir. Yalnız herkesin gördüğü bilgi. */
+export type BatakEvent = { k: "ihale"; seat: number; n: number } | { k: "koz"; seat: number; suit: number } | { k: "kart"; seat: number; c: number } | { k: "el"; by: number; seat?: undefined };
+
 interface S extends TrickTable {
+  /** Bu elin olayları; bu özellikten önce açılmış masalarda yok */
+  ev?: BatakEvent[];
   dealer: number;
   handNo: number;
   bids: (number | null)[]; // 0: pas
@@ -54,12 +59,40 @@ export interface BatakView {
   handNo: number;
   handCount: number;
   summary: { made: boolean; bid: number; ours: boolean; tricks: number } | null;
+  ev: BatakEvent[];
 }
 
 function deal(s: S, rng: Rng) {
   const d = deck(rng);
   s.hands = range(4).map((i) => sortHand(d.slice(i * 13, i * 13 + 13)));
-  Object.assign(s, { trick: [], lastTrick: [], lastWinner: null, bids: [null, null, null, null], high: null, trump: null, phase: "ihale", taken: [0, 0], turn: after(s.dealer) });
+  Object.assign(s, { trick: [], lastTrick: [], lastWinner: null, bids: [null, null, null, null], high: null, trump: null, phase: "ihale", taken: [0, 0], turn: after(s.dealer), ev: [] });
+}
+
+export type BatakScene = Pick<BatakView, "trick" | "turn" | "bids" | "high" | "trump" | "taken">;
+/** Masanın ilk `k` olaydan sonraki hali */
+export function batakAt(v: BatakView, seat: number, k: number): BatakScene {
+  if (k >= v.ev.length) return v;
+  const first = v.ev[0] as { seat: number };
+  const s: BatakScene = { trick: [], turn: first.seat, bids: [null, null, null, null], high: null, trump: null, taken: [0, 0] };
+  for (const e of v.ev.slice(0, k)) {
+    if (e.k === "ihale") {
+      s.bids[e.seat] = e.n;
+      if (e.n) s.high = { seat: e.seat, n: e.n };
+      s.turn = after(e.seat);
+      // Herkes pas dediyse ihale dağıtana kalır
+      if (s.bids.every((b) => b !== null) && v.high) Object.assign(s, { high: v.high, turn: v.high.seat });
+    } else if (e.k === "koz") {
+      s.trump = e.suit;
+    } else if (e.k === "kart") {
+      s.trick.push({ seat: e.seat, c: e.c });
+      s.turn = after(e.seat);
+    } else {
+      s.trick = [];
+      s.turn = e.by;
+      s.taken[team(e.by) === team(seat) ? 0 : 1]++;
+    }
+  }
+  return s;
 }
 
 /** Elin tahmini gücü: seçilen koz için alınabilecek el sayısı */
@@ -139,6 +172,7 @@ export const batak: GameDef<S, M, BatakView> = {
       must(m.n === 0 || m.n >= Math.max(MIN_BID, (s.high?.n ?? 0) + 1), "Daha yüksek söylemelisin");
       s.bids[seat] = m.n;
       if (m.n) s.high = { seat, n: m.n };
+      s.ev?.push({ k: "ihale", seat, n: m.n });
       if (s.bids.every((b) => b !== null)) {
         // Herkes pas derse dağıtan en düşük ihaleyi alır
         s.high ??= { seat: s.dealer, n: MIN_BID };
@@ -150,12 +184,15 @@ export const batak: GameDef<S, M, BatakView> = {
     if (m.t === "koz") {
       must(s.phase === "koz", "Koz seçilemez");
       s.trump = m.suit;
+      s.ev?.push({ k: "koz", seat, suit: m.suit });
       s.phase = "oyun";
       return;
     }
     must(s.phase === "oyun", "Önce ihale bitmeli");
     const w = playCard(s, seat, m.c, s.trump, true);
+    s.ev?.push({ k: "kart", seat, c: m.c });
     if (w === null) return;
+    s.ev?.push({ k: "el", by: w });
     s.taken[team(w)]++;
     if (s.hands.some((h) => h.length)) return;
     const { seat: bidder, n } = s.high!;
@@ -185,6 +222,7 @@ export const batak: GameDef<S, M, BatakView> = {
     handNo: s.handNo,
     handCount: HANDS,
     summary: s.summary && { made: s.summary.made, bid: s.summary.bid, ours: s.summary.team === team(seat), tricks: s.summary.mine },
+    ev: s.ev ?? [],
   }),
   result(s) {
     if (s.phase !== "ozet" || s.handNo < HANDS) return null;

@@ -1,7 +1,7 @@
 // Oyun taşları: iskambil kartı, zar, okey ve domino taşı. Hepsi İkimiz için çizildi.
 
 import { RANKS, SUITS, rankOf, suitOf } from "@/lib/play/kart";
-import { FAKE, type Face, faceOf } from "@/lib/play/okey";
+import { FAKE, type Face, faceOf, isWild } from "@/lib/play/okey";
 import { cn } from "@/lib/utils";
 
 export const SUIT_PATHS = [
@@ -20,35 +20,67 @@ export function Suit({ s, className }: { s: number; className?: string }) {
   );
 }
 
-const CROWNS: Record<number, string> = {
-  10: "M8 38 12 20l12 8 12-8 4 18Z",
-  11: "M6 38 10 18l7 9 7-14 7 14 7-9 4 20Z",
-  12: "M6 40V16l9 9 9-17 9 17 9-9v24Z",
+/** public/oyun altındaki görsellerin adları, SUITS ile aynı sırada */
+export const SUIT_SLUGS = ["maca", "kupa", "karo", "sinek"];
+
+// Sayı kartlarında işaretlerin yeri: [x, y], 100 x 142'lik kartta. Alt yarıdakiler ters basılır.
+const L = 33;
+const R = 67;
+const PIPS_AT: Record<number, [number, number][]> = {
+  2: [[50, 27], [50, 115]],
+  3: [[50, 27], [50, 71], [50, 115]],
+  4: [[L, 27], [R, 27], [L, 115], [R, 115]],
+  5: [[L, 27], [R, 27], [50, 71], [L, 115], [R, 115]],
+  6: [[L, 27], [R, 27], [L, 71], [R, 71], [L, 115], [R, 115]],
+  7: [[L, 27], [R, 27], [50, 49], [L, 71], [R, 71], [L, 115], [R, 115]],
+  8: [[L, 27], [R, 27], [50, 49], [L, 71], [R, 71], [50, 93], [L, 115], [R, 115]],
+  9: [[L, 27], [R, 27], [L, 56], [R, 56], [50, 71], [L, 86], [R, 86], [L, 115], [R, 115]],
+  10: [[L, 27], [R, 27], [50, 41.500], [L, 56], [R, 56], [L, 86], [R, 86], [50, 100.500], [L, 115], [R, 115]],
 };
+
+function CardFace({ c }: { c: number }) {
+  const s = suitOf(c);
+  const r = rankOf(c);
+  const color = SUIT_COLORS[s];
+  const mark = (x: number, y: number, size: number, flip = false) => (
+    <path key={`${x}-${y}`} d={SUIT_PATHS[s]} transform={`translate(${x} ${y}) scale(${((flip ? -1 : 1) * size) / 48}) translate(-24 -24)`} fill={color} />
+  );
+  const corner = (
+    <>
+      <text x="12.500" y="24" textAnchor="middle" fontSize="25" fontWeight="800" letterSpacing="-2" fill={color}>
+        {RANKS[r]}
+      </text>
+      {mark(12, 36, 17)}
+    </>
+  );
+  return (
+    <svg viewBox="0 0 100 142" className="h-full w-full" aria-hidden="true">
+      <rect x=".5" y=".5" width="99" height="141" rx="9" fill="#fffdf8" stroke="#d8cbb8" />
+      {r >= 10 ? (
+        <>
+          <rect x="23" y="13" width="54" height="116" rx="4" fill={color} fillOpacity=".12" stroke={color} strokeWidth="1.200" />
+          {[0, 180].map((a) => (
+            <image key={a} href={`/oyun/${RANKS[r]}-${SUIT_SLUGS[s]}.webp`} x="17" y="13.250" width="66" height="57.750" transform={`rotate(${a} 50 71)`} />
+          ))}
+          <path d="M23 71H77" stroke="#e8a917" strokeWidth="2" />
+        </>
+      ) : r === 0 ? (
+        <image href={`/oyun/koz-${SUIT_SLUGS[s]}.webp`} x="23" y="44" width="54" height="54" />
+      ) : (
+        PIPS_AT[r + 1].map(([x, y]) => mark(x, y, 20, y > 71))
+      )}
+      {corner}
+      <g transform="rotate(180 50 71)">{corner}</g>
+    </svg>
+  );
+}
 
 export function PlayingCard({ c, onClick, dim, className }: { c: number; onClick?: () => void; dim?: boolean; className?: string }) {
   const s = suitOf(c);
   const r = rankOf(c);
-  const inner = (
-    <>
-      <span className="absolute left-1 top-0.5 flex flex-col items-center text-[13px] font-bold leading-none" style={{ color: SUIT_COLORS[s] }}>
-        {RANKS[r]}
-        <Suit s={s} className="mt-0.5 h-2.5 w-2.5" />
-      </span>
-      {CROWNS[r] ? (
-        <span className="relative mt-2 flex items-center justify-center">
-          <svg viewBox="0 0 48 48" className="h-8 w-8" aria-hidden="true">
-            <path d={CROWNS[r]} fill="#fbbf24" />
-            <rect x="8" y="36" width="32" height="6" rx="2" fill={SUIT_COLORS[s]} />
-          </svg>
-        </span>
-      ) : (
-        <Suit s={s} className="mt-2 h-7 w-7" />
-      )}
-    </>
-  );
+  const inner = <CardFace c={c} />;
   const cls = cn(
-    "relative flex h-[74px] w-[52px] shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white shadow-sm transition-transform",
+    "relative flex h-[74px] w-[52px] shrink-0 rounded-[9%/6.500%] shadow-[0_2px_5px_rgb(30_8_0/.35)] transition-transform",
     dim && "brightness-[.72]",
     onClick && "hover:-translate-y-2 focus-visible:-translate-y-2",
     className
@@ -67,11 +99,7 @@ export function PlayingCard({ c, onClick, dim, className }: { c: number; onClick
 
 export function CardBack({ className }: { className?: string }) {
   return (
-    <span className={cn("flex h-[74px] w-[52px] shrink-0 items-center justify-center rounded-lg border-2 border-white bg-rose-600 shadow-sm", className)} aria-hidden="true">
-      <svg viewBox="0 0 48 48" className="h-6 w-6">
-        <path d={SUIT_PATHS[1]} fill="#fda4af" />
-      </svg>
-    </span>
+    <img src="/oyun/kart-arka.svg" alt="" className={cn("h-[74px] w-[52px] shrink-0 rounded-[9%/6.500%] shadow-[0_2px_5px_rgb(30_8_0/.35)]", className)} />
   );
 }
 
@@ -114,40 +142,43 @@ export function DominoTile({ t, vertical, onClick, className }: { t: [number, nu
   );
 }
 
-const TILE_COLORS = ["#e11d48", "#2f2547", "#2563a0", "#d97706"];
+const TILE_COLORS = ["#e11d48", "#2f2547", "#2563a0", "#c96a00"];
 const TILE_NAMES = ["Kırmızı", "Siyah", "Mavi", "Sarı"];
 
-/** Okey taşı. Okey (joker) taşlarda altın çerçeve görünür. */
+// Renk ayırt etmek zorsa işaret de renge özel: kalp, halka, damla, yıldız
+const TILE_MARKS = [
+  <path key="0" d={SUIT_PATHS[1]} />,
+  <circle key="1" cx="24" cy="24" r="14" fill="none" stroke="currentColor" strokeWidth="9" />,
+  <path key="2" d="M24 3C31 14 40 22 40 31a16 15 0 0 1-32 0C8 22 17 14 24 3Z" />,
+  <path key="3" d="m24 3 6 14 16 1.500-12 10.500 3.500 15.500L24 36l-13.500 8.500L14 29 2 18.500 18 17Z" />,
+];
+
+/** Okey taşı. Okey (joker) taşlar altın çerçeveyle parlar. */
 export function OkeyTile({ id, okey, face, selected, onClick, small }: { id: number; okey: Face; face?: Face; selected?: boolean; onClick?: () => void; small?: boolean }) {
   const f = face ?? faceOf(id, okey);
   const fake = id >= FAKE;
-  const real = faceOf(id, okey);
-  const wild = !fake && real.c === okey.c && real.n === okey.n;
-  const inner = fake && !face ? (
-    <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">
-      <path d={SUIT_PATHS[1]} fill="#7c5cc4" />
-    </svg>
-  ) : (
-    <>
-      <span className={cn("font-bold leading-none", small ? "text-sm" : "text-lg")} style={{ color: TILE_COLORS[f.c] }}>
-        {f.n}
-      </span>
-      <span className={cn("mt-1 rounded-full", small ? "h-1.5 w-1.5" : "h-2 w-2")} style={{ background: TILE_COLORS[f.c] }} />
-    </>
-  );
-  const cls = cn(
-    "flex shrink-0 flex-col items-center justify-center rounded-md border bg-[#fff8ec] shadow-sm transition-transform",
-    small ? "h-9 w-7" : "h-[52px] w-[38px]",
-    wild ? "border-amber-400 ring-2 ring-amber-300" : "border-stone-300",
-    selected && "-translate-y-2 ring-2 ring-rose-500"
-  );
+  const wild = isWild(id, okey);
+  const inner =
+    fake && !face ? (
+      <img src="/oyun/sahte.webp" alt="" className="mt-[12%] w-[74%]" />
+    ) : (
+      <>
+        <span className="tas-sayi" style={{ color: TILE_COLORS[f.c] }}>
+          {f.n}
+        </span>
+        <svg viewBox="0 0 48 48" fill="currentColor" style={{ color: TILE_COLORS[f.c] }} aria-hidden="true">
+          {TILE_MARKS[f.c]}
+        </svg>
+      </>
+    );
+  const cls = cn("tas", small && "tas-kucuk", wild && "tas-okey", selected && "tas-secili");
   const label = fake && !face ? "Sahte okey" : `${TILE_NAMES[f.c]} ${f.n}${wild ? " (okey)" : ""}`;
   return onClick ? (
-    <button type="button" className={cls} onClick={onClick} aria-label={label} aria-pressed={selected}>
+    <button type="button" className={cls} onClick={onClick} aria-label={label} aria-pressed={selected} data-flip={`t${id}`}>
       {inner}
     </button>
   ) : (
-    <span role="img" aria-label={label} className={cls}>
+    <span role="img" aria-label={label} className={cls} data-flip={`t${id}`}>
       {inner}
     </span>
   );
