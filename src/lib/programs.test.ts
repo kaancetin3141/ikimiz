@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { ART } from "./art/art";
 import { PROGRAMS } from "./content/programs";
-import { programDayKey, programState } from "./programs";
+import { programDayKey, programPickKey, programState, programSummary } from "./programs";
 
 const P = PROGRAMS[0];
 const mark = (i: number, who: string, at: string) => ({ challengeKey: programDayKey(P.key, i), doneById: who, doneAt: `${at}T18:00:00Z` });
@@ -25,6 +25,22 @@ test("bitiş, yalnız iki tarafın da işaretlediği günlerle olur", () => {
   const all = P.days.flatMap((_, i) => [mark(i, "ben", "2026-12-01"), mark(i, "o", "2026-12-01")]);
   expect(programState(P, all, "ben", "2026-12-29").finished).toBe(true);
   expect(programState(P, all.slice(0, -1), "ben", "2026-12-29")).toMatchObject({ finished: false, started: true, completed: P.days.length - 1 });
+});
+
+test("özet: tarih aralığı, aynı gün bitenler ve ikiniz seçince açılan günler", () => {
+  const all = P.days.flatMap((_, i) => [mark(i, "ben", `2026-12-0${i + 1}`), mark(i, "o", `2026-12-0${i === 2 ? 9 : i + 1}`)]);
+  const pick = (i: number, who: string, at: string) => ({ challengeKey: programPickKey(P.key, i), doneById: who, doneAt: at });
+  expect(programSummary(P, all.slice(0, -1), "ben")).toBeNull();
+  expect(programSummary(P, all, "ben")).toEqual({
+    first: "2026-12-01", last: "2026-12-09", sameDay: P.days.length - 1, myPick: null, partnerPicked: false, partnerPick: null,
+  });
+  const partnerFirst = [...all, pick(3, "o", "2026-12-10T10:00:00Z")];
+  expect(programSummary(P, partnerFirst, "ben")).toMatchObject({ myPick: null, partnerPicked: true, partnerPick: null });
+  const both = [...partnerFirst, pick(0, "ben", "2026-12-10T10:00:00Z"), pick(1, "ben", "2026-12-10T11:00:00Z")];
+  expect(programSummary(P, both, "ben")).toMatchObject({ myPick: 1, partnerPick: 3 });
+  // Seçimler programın ilerlemesini etkilemez
+  expect(programState(P, both, "ben", "2026-12-29").completed).toBe(P.days.length);
+  expect(programState(P, [pick(0, "ben", "2026-12-10T10:00:00Z")], "ben", "2026-12-29").started).toBe(false);
 });
 
 test("anahtarlar benzersiz, görseller çizim setinde var, metinler dolu", () => {
