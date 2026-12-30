@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { extend, faceOf, type OkeyEvent, okeyAt, type OkeyView } from "@/lib/play/okey";
+import { bestPairs, extend, faceOf, type OkeyEvent, okeyAt, type OkeyView } from "@/lib/play/okey";
 import { cn } from "@/lib/utils";
 import { around } from "./boards-four";
-import { ElSonu, Koltuk, MasaKumas, useFlip, useReplay, Yagmur } from "./masa";
-import { OkeyTile, Status } from "./pieces";
+import { ElSonu, Koltuk, useFlip, useReplay, Yagmur } from "./masa";
+import { OkeyTile } from "./pieces";
 import type { BoardProps } from "./play-table";
 
 const wait = (e: OkeyEvent, prev?: OkeyEvent) => (!prev ? 1300 : e.k === "cek" || e.k === "al" ? 520 : e.k === "at" ? 720 : 900);
@@ -18,8 +20,43 @@ function sayOf(e: OkeyEvent | undefined, prev: OkeyEvent | undefined): string | 
   return e.k === "al" ? "Taşı aldı" : e.k === "isle" ? "Taş işledi" : "Per indirdi";
 }
 
-export function OkeyBoard({ v, names, seat, busy, send }: BoardProps<OkeyView, unknown>) {
+const PHONE = "(max-width: 767px), (max-height: 500px)";
+const usePhone = () =>
+  useSyncExternalStore(
+    (f) => {
+      const q = matchMedia(PHONE);
+      q.addEventListener("change", f);
+      return () => q.removeEventListener("change", f);
+    },
+    () => matchMedia(PHONE).matches,
+    () => false
+  );
+
+/** Telefonda masa bütün ekranı kaplar; ekran dikse yan çevrilir. Bilgisayarda sayfanın içinde durur. */
+function Ekran({ phone, onExit, children }: { phone: boolean; onExit: () => void; children: ReactNode }) {
+  if (!phone) return <div className="aspect-video overflow-hidden rounded-3xl shadow-xl">{children}</div>;
+  return createPortal(
+    <div className="okey-tam" role="dialog" aria-label="101 Okey masası">
+      <div className="okey-cevir">
+        {children}
+        <button type="button" onClick={onExit} className="okey-cik" aria-label="Masadan çık">
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+// Koltuk yönüne göre (ben, sağ, karşı, sol): attığı taş kendi sağındaki köşeye düşer
+const SIDES = ["alt", "sag", "ust", "sol"];
+
+export function OkeyBoard({ v, names, seat, busy, over, send }: BoardProps<OkeyView, unknown>) {
+  const phone = usePhone();
+  const [open, setOpen] = useState(true);
   const [sel, setSel] = useState<number | null>(null);
+  const [sort, setSort] = useState<"seri" | "cift">("seri");
   const k = useReplay(v.ev, v.handNo, seat, wait);
   const m = okeyAt(v, seat, k);
   const live = k >= v.ev.length;
@@ -35,7 +72,8 @@ export function OkeyBoard({ v, names, seat, busy, send }: BoardProps<OkeyView, u
     (id) => (v.hand.some((t) => `t${t}` === id) ? '[data-yer="deste"]' : last ? `[data-yer="k${last.seat}"]` : null),
     () => null
   );
-  const used = new Set(v.melds.flat());
+  const groups = sort === "seri" ? v.melds : bestPairs(v.hand, v.okey).map((x) => x.tiles);
+  const used = new Set(groups.flat());
   const loose = v.hand
     .filter((t) => !used.has(t))
     .sort((a, b) => faceOf(a, v.okey).c - faceOf(b, v.okey).c || faceOf(a, v.okey).n - faceOf(b, v.okey).n);
@@ -44,82 +82,137 @@ export function OkeyBoard({ v, names, seat, busy, send }: BoardProps<OkeyView, u
     send(move);
     setSel(null);
   };
-  /** Bir oyuncunun attığı taşlar: son üçü üst üste */
-  const pile = (s: number) => (
-    <span className="yuva relative block h-[34px] w-[25px] sm:h-[41px] sm:w-[30px]">
-      {m.piles[s].slice(-3).map((t, i) => (
-        <span key={t} className="absolute inset-0" style={{ transform: `translate(${i * 1.5}px, ${i * -1.5}px)` }}>
-          <OkeyTile id={t} okey={v.okey} small />
-        </span>
-      ))}
-    </span>
-  );
-  return (
-    <div ref={root} className="relative -mx-4 space-y-3 overflow-x-clip px-4 sm:mx-auto sm:max-w-3xl">
-      <MasaKumas
-        tone="cuha"
-        className="flex min-h-[330px] flex-col gap-3 px-2.5 pb-2.5 pt-4 sm:min-h-[380px]"
-        score={seats.map((s) => ({ name: names[s], value: v.score[s] - (live ? 0 : (v.round?.pts[s] ?? 0)), sub: round ? `${round.pts[s] > 0 ? "+" : ""}${round.pts[s]}` : `${m.counts[s]} taş`, active: m.turn === s && !round }))}
-      >
-        <div className="flex justify-between">
-          {[seats[3], seats[2], seats[1]].map((s) => (
-            <span key={s} className="flex items-start gap-1">
-              <Koltuk seat={s} name={names[s]} active={m.turn === s && !round} ours={s < 2 === seat < 2} say={last?.seat === s ? sayOf(last, opener) : null} className="w-[62px]" />
-              {s === v.from && draw && v.canTake ? (
-                <button type="button" className="cagir" onClick={() => act({ t: "al" })} aria-label="Atılan taşı al">
-                  {pile(s)}
-                </button>
-              ) : (
-                pile(s)
-              )}
-            </span>
+  const melds = (cift: boolean) =>
+    m.table.map((x, i) => {
+      if ((x.kind === "cift") !== cift) return null;
+      const fits = drop && !!v.opened && picked !== null && v.hand.length > 1 && !!extend(x, picked, v.okey);
+      return (
+        <button key={i} type="button" disabled={!fits} onClick={() => act({ t: "isle", tile: picked, m: i })} className={cn("flex", fits && "cagir")} aria-label={`${names[x.by]} peri${fits ? ", seçili taşı işle" : ""}`}>
+          {x.tiles.map((t, j) => (
+            <OkeyTile key={t} id={t} okey={v.okey} face={x.faces[j]} small />
           ))}
-        </div>
-        <div className="flex flex-1 flex-wrap content-center justify-center gap-2">
-          {m.table.map((x, i) => {
-            const fits = drop && !!v.opened && picked !== null && v.hand.length > 1 && !!extend(x, picked, v.okey);
-            return (
+        </button>
+      );
+    });
+  // Çok per açılınca taşlar küçülür, ızgaradan taşmaz
+  const area = (cift: boolean) => m.table.filter((x) => (x.kind === "cift") === cift).reduce((n, x) => n + x.tiles.length + 1, 0);
+  const shrink = (cift: boolean) => ({ "--k": Math.min(1, cift ? 20 / (area(true) || 1) : Math.sqrt(54 / (area(false) || 1))) }) as React.CSSProperties;
+
+  if (phone && (over || !open))
+    return (
+      <div className="space-y-3 text-center">
+        <ul className="space-y-1 text-sm">
+          {seats.map((s) => (
+            <li key={s} className="flex justify-between rounded-lg border bg-card px-4 py-2">
+              <span className="truncate">{names[s]}</span>
+              <span className="font-bold tabular-nums">{v.score[s]}</span>
+            </li>
+          ))}
+        </ul>
+        {!over && <Button onClick={() => setOpen(true)}>Masaya dön</Button>}
+      </div>
+    );
+
+  const status = round ? "" : !can ? (m.turn === seat ? "" : `${names[m.turn]} oynuyor`) : draw ? (v.canTake ? "Desteden ya da köşeden taş al" : "Desteden taş çek") : picked === null ? "Atmak için bir taş seç" : v.opened ? "Taşı at ya da parlayan pere işle" : "Seçili taşı at";
+  return (
+    <Ekran phone={phone} onExit={() => setOpen(false)}>
+      <div ref={root} className="okey">
+        {seats.map((s, i) => {
+          const mine = s === seat;
+          const take = s === v.from && draw && v.canTake;
+          const target = mine && drop && picked !== null;
+          return (
+            <div key={s} className="contents">
+              <div className={cn("okey-oyuncu", `okey-${SIDES[i]}`)}>
+                <Koltuk seat={s} name={names[s]} active={m.turn === s && !round} ours={s < 2 === seat < 2} say={last?.seat === s ? sayOf(last, opener) : null} className="w-auto" />
+                <span className="okey-puan">
+                  <b>{v.score[s] - (live ? 0 : (v.round?.pts[s] ?? 0))}</b>
+                  {round ? signed(round.pts[s]) : `${m.counts[s]} taş`}
+                </span>
+              </div>
               <button
-                key={i}
                 type="button"
-                disabled={!fits}
-                onClick={() => act({ t: "isle", tile: picked, m: i })}
-                className={cn("yuva flex p-1", fits && "cagir")}
-                aria-label={`${names[x.by]} peri${fits ? ", seçili taşı işle" : ""}`}
+                disabled={!take && !target}
+                onClick={() => act(take ? { t: "al" } : { t: "at", tile: picked })}
+                className={cn("okey-cep", `okey-cep-${SIDES[i]}`, (take || target) && "cagir")}
+                aria-label={take ? "Atılan taşı al" : mine ? "Seçili taşı buraya at" : `${names[s]} attığı taşlar`}
               >
-                {x.tiles.map((t, j) => (
-                  <OkeyTile key={t} id={t} okey={v.okey} face={x.faces[j]} small />
+                {m.piles[s].slice(-3).map((t, j) => (
+                  <span key={t} className="absolute" style={{ transform: `translate(${j * 1.5}px, ${j * -1.5}px)` }}>
+                    <OkeyTile id={t} okey={v.okey} small />
+                  </span>
                 ))}
               </button>
-            );
-          })}
-          {!m.table.length && <span className="self-center text-xs text-white/75">Henüz kimse açmadı</span>}
+            </div>
+          );
+        })}
+        <div className="okey-izgara okey-seriler" style={shrink(false)}>
+          <span className="okey-filigran" aria-hidden="true">
+            101
+          </span>
+          {melds(false)}
         </div>
-        <div className="flex items-end justify-between text-center text-xs">
-          <Koltuk seat={seat} name={names[seat]} active={m.turn === seat && !round} ours say={last?.seat === seat ? sayOf(last, opener) : null} className="w-[66px]" />
-          <span className="flex flex-col items-center gap-1">
+        <div className="okey-orta">
+          <span className="okey-el">
+            El {v.handNo}/{v.handCount}
+          </span>
+          <button type="button" disabled={!draw} onClick={() => act({ t: "cek" })} className={cn("okey-deste", draw && "cagir")} data-yer="deste" aria-label={`Desteden çek, ${m.deck} taş var`}>
+            {[2, 1, 0].map((i) => m.deck > i && <img key={i} src="/oyun/tas-arka.webp" alt="" style={{ transform: `translateY(${(2 - i) * -2.5}px)` }} />)}
+            <span>{m.deck}</span>
+          </button>
+          <span className="okey-gosterge">
             <OkeyTile id={v.indicator} okey={v.okey} small />
             Gösterge
           </span>
-          <button type="button" disabled={!draw} onClick={() => act({ t: "cek" })} className="flex flex-col items-center gap-1" aria-label={`Desteden çek, ${m.deck} taş var`}>
-            <span className={cn("relative block h-[48px] w-[35px]", draw && "cagir")} data-yer="deste">
-              {[2, 1, 0].map((i) => m.deck > i && <img key={i} src="/oyun/tas-arka.webp" alt="" className="absolute inset-0 h-full w-full drop-shadow" style={{ transform: `translateY(${(2 - i) * -3}px)` }} />)}
-            </span>
-            {m.deck} taş
-          </button>
-          <button type="button" disabled={!drop || picked === null} onClick={() => act({ t: "at", tile: picked })} className="flex flex-col items-center gap-1" aria-label="Seçili taşı buraya at">
-            <span className={cn(drop && picked !== null && "cagir")}>{pile(seat)}</span>
-            Attığın
-          </button>
+        </div>
+        <div className="okey-izgara okey-ciftler" style={shrink(true)}>
+          {melds(true)}
+        </div>
+        <p className="okey-durum" aria-live="polite">
+          {status || `Per ${v.points}, çift ${v.pairs}`}
+        </p>
+        <div className="okey-dugmeler">
+          {drop && picked !== null && <button type="button" onClick={() => act({ t: "at", tile: picked })}>Taşı at</button>}
+          {drop && !v.opened && v.points >= 101 && <button type="button" onClick={() => act({ t: "ac", cift: false })}>Seri aç ({v.points})</button>}
+          {drop && !v.opened && v.pairs >= 5 && <button type="button" onClick={() => act({ t: "ac", cift: true })}>Çift aç ({v.pairs})</button>}
+          {drop && v.opened && (v.opened === "cift" ? v.pairs > 0 : v.melds.length > 0) && <button type="button" onClick={() => act({ t: "indir" })}>Perleri indir</button>}
+        </div>
+        <div className="istaka">
+          {(["seri", "cift"] as const).map((x) => (
+            <button key={x} type="button" className={cn("okey-diz", `okey-diz-${x}`)} aria-pressed={sort === x} onClick={() => setSort(x)}>
+              <svg viewBox="0 0 36 22" aria-hidden="true">
+                {(x === "seri" ? [1, 13, 25] : [6, 19]).map((l, i) => (
+                  <g key={l}>
+                    <rect x={l} y="2" width="11" height="17" rx="2" fill="#fff" />
+                    <text x={l + 5.5} y="14" textAnchor="middle" fontSize="10" fontWeight="800" fill={x === "seri" ? "#e11d48" : "#2563a0"}>
+                      {x === "seri" ? i + 1 : 7}
+                    </text>
+                  </g>
+                ))}
+              </svg>
+              {x === "seri" ? "Seri diz" : "Çift diz"}
+            </button>
+          ))}
+          <div className="istaka-sira">
+            {groups.map((x) => (
+              <span key={x.join()}>{x.map(tile)}</span>
+            ))}
+            {loose.map((t) => (
+              <span key={t} className="istaka-tek">
+                {tile(t)}
+              </span>
+            ))}
+          </div>
+          <div className="istaka-dudak" />
         </div>
         {round && (
           <>
             <ElSonu title={`${round.finisher !== null ? `${names[round.finisher]}: ` : ""}${round.how}`}>
-              <ul className="space-y-1 text-sm">
+              <ul className="text-sm">
                 {seats.map((s) => (
-                  <li key={s} className={cn("flex justify-between rounded-lg px-3 py-1", s === round.finisher && "bg-primary/10 font-semibold")}>
+                  <li key={s} className={cn("flex justify-between rounded-lg px-3 py-0.5", s === round.finisher && "bg-primary/10 font-semibold")}>
                     <span className="truncate">{names[s]}</span>
-                    <span className="tabular-nums">{round.pts[s] > 0 ? `+${round.pts[s]}` : round.pts[s]}</span>
+                    <span className="tabular-nums">{signed(round.pts[s])}</span>
                   </li>
                 ))}
               </ul>
@@ -131,64 +224,7 @@ export function OkeyBoard({ v, names, seat, busy, send }: BoardProps<OkeyView, u
             {round.finisher === seat && <Yagmur />}
           </>
         )}
-      </MasaKumas>
-      <div className="flex min-h-[72px] flex-col items-center justify-center gap-2">
-        {!round && (
-          <Status strong={can}>
-            {!can ? (m.turn === seat ? "" : `${names[m.turn]} oynuyor`) : draw ? "Taş çek" : picked === null ? "Atmak için bir taş seç" : v.opened ? "Taşı at ya da parlayan bir pere işle" : "Seçili taşı at"}
-          </Status>
-        )}
-        <div className="flex flex-wrap justify-center gap-2">
-          {draw && (
-            <>
-              <Button onClick={() => act({ t: "cek" })}>Desteden çek</Button>
-              {v.canTake && (
-                <Button variant="outline" onClick={() => act({ t: "al" })}>
-                  Atılan taşı al
-                </Button>
-              )}
-            </>
-          )}
-          {drop && (
-            <>
-              <Button disabled={picked === null} onClick={() => act({ t: "at", tile: picked })}>
-                Taşı at
-              </Button>
-              {!v.opened && v.points >= 101 && (
-                <Button variant="outline" onClick={() => act({ t: "ac", cift: false })}>
-                  Elini aç ({v.points})
-                </Button>
-              )}
-              {!v.opened && v.pairs >= 5 && (
-                <Button variant="outline" onClick={() => act({ t: "ac", cift: true })}>
-                  Çift aç ({v.pairs})
-                </Button>
-              )}
-              {v.opened && (v.opened === "cift" ? v.pairs > 0 : v.melds.length > 0) && (
-                <Button variant="outline" onClick={() => act({ t: "indir" })}>
-                  Perleri indir
-                </Button>
-              )}
-            </>
-          )}
-        </div>
       </div>
-      <div className="istaka">
-        <div className="istaka-sira">
-          {v.melds.map((x) => (
-            <span key={x.join()}>{x.map(tile)}</span>
-          ))}
-          {loose.map((t) => (
-            <span key={t} className="-mr-[9px]">
-              {tile(t)}
-            </span>
-          ))}
-        </div>
-        <div className="istaka-dudak" />
-      </div>
-      <p className="text-center text-xs text-muted-foreground">
-        Perlerin toplamı {v.points}, çift sayın {v.pairs}. Açmak için 101 puan ya da 5 çift gerekir.
-      </p>
-    </div>
+    </Ekran>
   );
 }

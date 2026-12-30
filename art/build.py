@@ -1,7 +1,7 @@
 """Ham renderlar → public/oyun/*.webp. Kullanım: python build.py <ham klasör>"""
 import os, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageEnhance
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from post import post
 ham = sys.argv[1]; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "oyun"); os.makedirs(out, exist_ok=True)
@@ -22,8 +22,8 @@ for f in "KQJ":
         save(Image.open(tmp).resize((320, 280), Image.LANCZOS), f"{f}-{s}")
 for n in ("tas", "tas_arka"):
     im = Image.open(f"{ham}/{n}.png").convert("RGBA"); b = im.getchannel("A").point(lambda v: 255 * (v > 128)).getbbox()
-    save(lift(im.crop(b), 1.09).resize((144, 196), Image.LANCZOS), n.replace("_", "-"), 90)
-save(lift(Image.open(f"{ham}/raf.png"), 1.25).convert("RGB"), "raf", 84)
+    save(lift(ImageEnhance.Color(im.crop(b)).enhance(.45), 1.14).resize((144, 196), Image.LANCZOS), n.replace("_", "-"), 90)
+save(lift(Image.open(f"{ham}/raf.png"), 1.7, .92).convert("RGB"), "raf", 84)
 a = Image.open(f"{ham}/ahsap.png").convert("RGB"); w = np.asarray(a).astype(float)            # iki yönde aynala: ek yeri görünmez
 w = np.concatenate([w, w[:, ::-1]], 1); w = np.concatenate([w, w[::-1]], 0); save(Image.fromarray(w.astype("uint8")).resize((512, 512), Image.LANCZOS), "ahsap", 80)
 r = np.random.default_rng(5); n = r.normal(size=(128, 128))                                   # çuha: döşenebilir ince dokuma

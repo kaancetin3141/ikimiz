@@ -67,4 +67,4 @@ mini-services/
 Caddyfile
 
 # env şablonu hariç tutulur
-!.env.example
+!.env.example__pycache__/

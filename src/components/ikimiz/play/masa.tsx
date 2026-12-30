@@ -99,7 +99,7 @@ export function useFlip(enter: (id: string) => string | null, exit: (id: string)
   return root;
 }
 
-export function MasaKumas({ tone, score, className, children }: { tone: "cuha" | "kadife"; score: { name: string; value: ReactNode; sub?: string; active?: boolean }[]; className?: string; children: ReactNode }) {
+export function MasaKumas({ tone, score, className, children }: { tone: "kadife"; score: { name: string; value: ReactNode; sub?: string; active?: boolean }[]; className?: string; children: ReactNode }) {
   return (
     <div className="masa">
       <div className="masa-skor" style={{ gridTemplateColumns: `repeat(${score.length}, minmax(0, 1fr))` }}>

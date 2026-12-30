@@ -1,4 +1,4 @@
-/* 101 Okey ve Batak masası: ahşap çerçeve, kumaş, taş, ıstaka ve hareketler. Görseller: art/masa.py */
+/* 101 Okey ve Batak masaları: çerçeve, kumaş, taş, ıstaka ve hareketler. Görseller: art/masa.py */
 
 .masa {
   position: relative;
@@ -19,10 +19,6 @@
     inset 0 5px 16px rgb(0 0 0 / 0.55),
     inset 0 0 50px rgb(0 0 0 / 0.25);
   color: #fff;
-}
-.masa-cuha {
-  --acik: #23805a;
-  --koyu: #0b3f2c;
 }
 .masa-kadife {
   --acik: #97264d;
@@ -78,7 +74,6 @@
 
 /* Okey taşı: --t taşın genişliği */
 .tas {
-  --t: 38px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -86,16 +81,13 @@
   flex-shrink: 0;
   width: var(--t);
   height: calc(var(--t) * 1.36);
-  padding-top: calc(var(--t) * 0.13);
+  padding-top: calc(var(--t) * 0.09);
   background: url("/oyun/tas.webp") center / 100% 100%;
   filter: drop-shadow(0 1.5px 1.5px rgb(30 10 0 / 0.45));
   transition: translate 0.16s ease-out;
 }
-.tas-kucuk {
-  --t: 25px;
-}
 .tas-sayi {
-  font-size: calc(var(--t) * 0.6);
+  font-size: calc(var(--t) * 0.68);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.06em;
@@ -132,36 +124,321 @@
   box-shadow: 0 0 0 2.5px #e11d48;
 }
 
-.istaka .tas {
-  --t: var(--tas);
+/* 101 masası: bütün ölçüler masanın kendi enine (cqw) ve boyuna (cqh) bağlı */
+.okey-tam {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  background: #0f3f8a;
+  touch-action: manipulation;
+}
+.okey-cevir {
+  position: absolute;
+  inset: 0;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+@media (orientation: portrait) {
+  .okey-cevir {
+    inset: 0 auto auto 100dvw;
+    width: 100dvh;
+    height: 100dvw;
+    transform-origin: 0 0;
+    rotate: 90deg;
+    padding: 0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top);
+  }
+}
+.okey-cik {
+  position: absolute;
+  top: 0;
+  left: 14%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 10%;
+  color: #fff;
+}
+.okey {
+  --t: min(5.1cqw, 10.3cqh);
+  --kucuk: min(2.95cqw, 6.6cqh);
+  --raf: calc(var(--t) * 1.36 + 4px);
+  position: relative;
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  user-select: none;
+  background: url("/oyun/kumas.webp") 0 0 / 128px, radial-gradient(ellipse 75% 85% at 50% 40%, #2b78d6, #0f3f8a);
+}
+.okey-izgara {
+  position: absolute;
+  top: 10cqh;
+  height: 47cqh;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: calc(var(--kucuk) * var(--k) * 0.25) calc(var(--kucuk) * var(--k) * 0.7);
+  padding: 1.2cqh 0.8cqw;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(2.95cqw - 1px), rgb(120 170 240 / 0.2) calc(2.95cqw - 1px) 2.95cqw),
+    repeating-linear-gradient(transparent 0 calc(9cqh - 1px), rgb(120 170 240 / 0.2) calc(9cqh - 1px) 9cqh),
+    #0d2450;
+  box-shadow:
+    inset 0 2px 10px rgb(0 0 0 / 0.6),
+    0 0 0 1.5px rgb(130 180 250 / 0.35);
+}
+.okey-izgara .tas {
+  --t: calc(var(--kucuk) * var(--k));
+}
+.okey-seriler {
+  left: 13cqw;
+  width: 50cqw;
+}
+.okey-ciftler {
+  left: 73cqw;
+  width: 15cqw;
+  column-gap: calc(var(--kucuk) * var(--k) * 0.15);
+}
+.okey-filigran {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 26cqh;
+  font-weight: 800;
+  color: rgb(130 180 250 / 0.14);
+}
+.okey-izgara > button {
+  position: relative;
+}
+.okey-orta {
+  position: absolute;
+  top: 10cqh;
+  left: 63cqw;
+  width: 10cqw;
+  height: 47cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+}
+.okey-el {
+  border-radius: 6px;
+  background: #0d2450;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.okey-deste {
+  position: relative;
+  width: var(--t);
+  height: calc(var(--t) * 1.36);
+}
+.okey-deste img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.4));
+}
+.okey-deste span {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  min-width: 20px;
+  border-radius: 99px;
+  background: #e11d48;
+  padding: 1px 5px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.okey-gosterge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.okey-gosterge .tas {
+  --t: min(4.4cqw, 10cqh);
+}
+.okey-oyuncu {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 10px;
+  background: rgb(9 22 48 / 0.85);
+  padding: 4px 6px;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.4);
+}
+.okey-oyuncu .koltuk-resim {
+  width: min(46px, 9.5cqh);
+  height: min(46px, 9.5cqh);
+}
+.okey-oyuncu .koltuk-resim img {
+  width: 92%;
+  height: auto;
+}
+.okey-puan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.okey-puan b {
+  font-size: 14px;
+  color: #ffd76a;
+}
+.okey-sag,
+.okey-sol {
+  top: 33.5cqh;
+  translate: 0 -50%;
+  flex-direction: column;
+  width: 10.5cqw;
+}
+.okey-sag {
+  right: 0.8cqw;
+}
+.okey-sol {
+  left: 0.8cqw;
+}
+.okey-alt,
+.okey-ust {
+  left: 50cqw;
+  translate: -50% 0;
+}
+.okey-alt > span:first-child,
+.okey-ust > span:first-child {
+  flex-direction: row;
+}
+.okey-ust {
+  top: 0.5cqh;
+  padding-block: 1px;
+}
+.okey-ust .koltuk-resim {
+  width: 7.4cqh;
+  height: 7.4cqh;
+}
+.okey-ust .koltuk-balon {
+  top: 50%;
+  left: 150%;
+}
+.okey-alt {
+  top: 58.2cqh;
+  padding-block: 2px;
+}
+.okey-alt .koltuk-resim {
+  width: 8cqh;
+  height: 8cqh;
+}
+/* Köşe cepleri: atılan taş oyuncunun sağındaki köşede durur */
+.okey-cep {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 7cqw;
+  height: 13cqh;
+  border-radius: 10px;
+  background: #0d2450;
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 0.6),
+    0 0 0 1.5px rgb(130 180 250 / 0.35);
+}
+.okey-cep .tas {
+  --t: min(3.6cqw, 8cqh);
+  margin-left: calc(var(--t) * -0.5);
+  margin-top: calc(var(--t) * -0.68);
+}
+.okey-cep-alt {
+  right: 2.5cqw;
+  top: 54cqh;
+}
+.okey-cep-sag {
+  right: 2.5cqw;
+  top: 3cqh;
+}
+.okey-cep-ust {
+  left: 2.5cqw;
+  top: 3cqh;
+}
+.okey-cep-sol {
+  left: 2.5cqw;
+  top: 54cqh;
+}
+.okey-cep > span {
+  left: 50%;
+  top: 50%;
+}
+.okey-durum {
+  position: absolute;
+  left: 11cqw;
+  top: 58.5cqh;
+  width: 25cqw;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.okey-dugmeler {
+  position: absolute;
+  z-index: 7;
+  right: 10.5cqw;
+  top: 58.4cqh;
+  display: flex;
+  gap: 6px;
+}
+.okey-dugmeler button {
+  min-height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(#37b34a, #1a7f31);
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 2px 5px rgb(0 0 0 / 0.4);
+}
+.okey button:focus-visible,
+.okey-cik:focus-visible {
+  outline: 3px solid #ffd76a;
+  outline-offset: 2px;
 }
 
-/* Istaka: her raf bir taş sırası; taşın altı öndeki dudağın arkasında kalır */
+/* Istaka: iki raf; taşın altı öndeki dudağın arkasında kalır */
 .istaka {
-  /* Telefonda bir rafa dokuz taş sığar */
-  --tas: min(38px, (100vw - 56px) / 9);
-  --raf: calc(var(--tas) * 1.36 + 8px);
-  position: relative;
-  border-top: 8px solid #6b3a1f;
-  border-radius: 16px;
-  padding: 0 10px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 10cqw;
+  border-top: 7px solid #b87a42;
   background: url("/oyun/raf.webp") 0 0 / 100% var(--raf) repeat-y;
-  box-shadow:
-    inset 0 2px 1px rgb(255 214 170 / 0.35),
-    0 12px 22px -12px rgb(40 14 8 / 0.7);
+  box-shadow: 0 -6px 14px rgb(0 0 0 / 0.35);
 }
 .istaka-sira {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 9px;
-  min-height: calc(var(--raf) * 2);
+  column-gap: calc(var(--t) * 0.35);
+  height: calc(var(--raf) * 2);
   align-content: flex-start;
 }
 .istaka-sira > * {
   height: var(--raf);
   display: flex;
   align-items: flex-end;
-  padding-bottom: 5px;
+  padding-bottom: 3px;
+}
+.istaka-tek {
+  margin-right: calc(var(--t) * -0.35);
+}
+.istaka .tas {
+  --t: inherit;
 }
 .istaka-dudak {
   position: absolute;
@@ -169,16 +446,39 @@
   z-index: 5;
   pointer-events: none;
   background: url("/oyun/raf.webp") 0 0 / 100% var(--raf) repeat-y;
-  mask: linear-gradient(transparent calc(100% - 8px), #000 calc(100% - 8px)) 0 0 / 100% var(--raf) repeat-y;
-  border-radius: 0 0 16px 16px;
+  mask: linear-gradient(transparent calc(100% - 6px), #000 calc(100% - 6px)) 0 0 / 100% var(--raf) repeat-y;
 }
-@media (min-width: 640px) {
-  .istaka {
-    --tas: 48px;
-  }
-  .masa .tas-kucuk {
-    --t: 30px;
-  }
+.okey-diz {
+  position: absolute;
+  z-index: 6;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 8.4cqw;
+  height: 80%;
+  border-radius: 10px;
+  background: linear-gradient(#24539c, #0d2450);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 2px 6px rgb(0 0 0 / 0.5);
+}
+.okey-diz[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px #ffd76a;
+}
+.okey-diz svg {
+  width: 70%;
+}
+.okey-diz-seri {
+  left: 0.8cqw;
+}
+.okey-diz-cift {
+  right: 0.8cqw;
 }
 .yuva {
   border-radius: 7px;
@@ -277,6 +577,8 @@
   .masa *,
   .masa *::before,
   .masa *::after,
+  .okey *,
+  .okey *::after,
   .tas,
   .tas::before {
     animation: none !important;
