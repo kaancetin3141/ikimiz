@@ -155,7 +155,21 @@ function keepOne(hand: number[], melds: Meld[]): Meld[] {
   return melds.slice(1);
 }
 
+/** Masada olanlar, sırasıyla: tahta botların hamlelerini bununla tek tek gösterir. Çekilen taşın kendisi yazılmaz. */
+export interface OkeyEvent {
+  k: "cek" | "al" | "ac" | "indir" | "isle" | "at";
+  seat: number;
+  /** Hamleden sonra elinde kalan taş sayısı */
+  left: number;
+  opened: null | "seri" | "cift";
+  tile?: number;
+  /** Yere inen ya da büyüyen perler ve yerleri */
+  put?: { i: number; m: Meld & { by: number } }[];
+}
+
 interface S {
+  /** Bu elin olayları; bu özellikten önce açılmış masalarda yok */
+  ev?: OkeyEvent[];
   okey: Face;
   indicator: number;
   deck: number[];
@@ -196,6 +210,7 @@ export interface OkeyView {
   handNo: number;
   handCount: number;
   round: S["round"];
+  ev: OkeyEvent[];
   log: string | null;
 }
 
@@ -210,8 +225,47 @@ function deal(s: S, rng: Rng) {
   hands[s.starter].push(d[85]);
   Object.assign(s, {
     indicator: d[0], okey: { c: ind.c, n: ind.n === 13 ? 1 : ind.n + 1 }, hands, deck: d.slice(86), discards: [[], [], [], []],
-    table: [], opened: [null, null, null, null], turn: s.starter, drawn: true, round: null, log: null,
+    table: [], opened: [null, null, null, null], turn: s.starter, drawn: true, round: null, log: null, ev: [],
   });
+}
+
+const HAND = 21;
+export interface OkeyScene {
+  deck: number;
+  counts: number[];
+  opened: (null | "seri" | "cift")[];
+  /** Her koltuğun son attığı taşlar, en üstteki sonda */
+  piles: number[][];
+  table: (Meld & { by: number })[];
+  turn: number;
+  drawn: boolean;
+}
+/** Masanın ilk `k` olaydan sonraki hali */
+export function okeyAt(v: OkeyView, seat: number, k: number): OkeyScene {
+  const starter = v.ev[0]?.seat ?? v.turn;
+  const s: OkeyScene = { deck: 105 - 4 * HAND - 1, counts: range(4).map((x) => (x === starter ? HAND + 1 : HAND)), opened: [null, null, null, null], piles: [[], [], [], []], table: [], turn: starter, drawn: true };
+  for (const e of v.ev.slice(0, k)) {
+    if (e.k === "cek") s.deck--;
+    if (e.k === "al") s.piles[before(e.seat)].pop();
+    s.drawn = e.k !== "at";
+    if (e.k === "at") s.piles[e.seat].push(e.tile!);
+    s.turn = e.k === "at" ? after(e.seat) : e.seat;
+    s.counts[e.seat] = e.left;
+    s.opened[e.seat] = e.opened;
+    for (const p of e.put ?? []) s.table[p.i] = p.m;
+  }
+  if (k < v.ev.length) return s;
+  // Son hal her zaman sunucunun söylediği: eski masalarda olay listesi boştur
+  const of = (x: number) => v.others.find((o) => o.seat === x);
+  return {
+    deck: v.deck,
+    counts: range(4).map((x) => of(x)?.count ?? v.hand.length),
+    opened: range(4).map((x) => (x === seat ? v.opened : (of(x)?.opened ?? null))),
+    piles: range(4).map((x) => (v.tops[x] === null ? [] : s.piles[x].length ? s.piles[x] : [v.tops[x]])),
+    table: v.table,
+    turn: v.turn,
+    drawn: v.drawn,
+  };
 }
 
 function endHand(s: S, finisher: number | null, withOkey: boolean) {
@@ -266,6 +320,67 @@ function usageOf(s: S, seat: number, tile: number): (() => void) | null {
     : null;
 }
 
+function apply(s: S, seat: number, m: M, rng: Rng): void {
+  if (m.t === "devam") {
+    must(s.round, "El sürüyor");
+    s.handNo++;
+    s.starter = after(s.starter);
+    deal(s, rng);
+    return;
+  }
+  must(!s.round, "El bitti");
+  const hand = s.hands[seat];
+  if (m.t === "cek" || m.t === "al") {
+    must(!s.drawn, "Bu tur taş aldın, şimdi bir taş at");
+    s.log = null;
+    if (m.t === "cek") hand.push(s.deck.pop()!);
+    else {
+      const pile = s.discards[before(seat)];
+      const tile = pile.at(-1);
+      must(tile !== undefined, "Alınacak taş yok");
+      const play = usageOf(s, seat, tile);
+      must(play, "Atılan taşı ancak hemen kullanabiliyorsan alabilirsin");
+      pile.pop();
+      play();
+    }
+    s.drawn = true;
+    return;
+  }
+  must(s.drawn, "Önce taş çek");
+  if (m.t === "ac") {
+    must(!s.opened[seat], "Elini açtın");
+    const melds = opening(hand, s.okey, m.cift);
+    must(melds, m.cift ? "En az 5 çift gerekiyor" : "Perlerin toplamı 101 olmalı");
+    s.opened[seat] = m.cift ? "cift" : "seri";
+    lay(s, seat, melds);
+    return;
+  }
+  if (m.t === "indir") {
+    must(s.opened[seat], "Önce elini açmalısın");
+    const melds = keepOne(hand, s.opened[seat] === "cift" ? bestPairs(hand, s.okey) : bestMelds(hand, s.okey));
+    must(melds.length, "İndirilecek per yok");
+    lay(s, seat, melds);
+    return;
+  }
+  must(hand.includes(m.tile), "Bu taş elinde yok");
+  if (m.t === "isle") {
+    must(s.opened[seat], "Önce elini açmalısın");
+    must(hand.length > 1, "Son taşını atarak bitirmelisin");
+    const target = s.table[m.m];
+    const x = target && extend(target, m.tile, s.okey);
+    must(x, "Bu taş o pere işlenmez");
+    s.table[m.m] = { ...x, by: target.by };
+    s.hands[seat] = take(hand, [m.tile]);
+    return;
+  }
+  s.hands[seat] = take(hand, [m.tile]);
+  s.discards[seat].push(m.tile);
+  if (!s.hands[seat].length) return endHand(s, seat, isWild(m.tile, s.okey));
+  s.turn = after(seat);
+  s.drawn = false;
+  if (!s.deck.length) endHand(s, null, false);
+}
+
 export const okey: GameDef<S, M, OkeyView> = {
   id: "okey",
   title: "101 Okey",
@@ -286,64 +401,11 @@ export const okey: GameDef<S, M, OkeyView> = {
   },
   waiting: (s) => (s.round ? [0, 1] : [s.turn]),
   move(s, seat, m, rng) {
-    if (m.t === "devam") {
-      must(s.round, "El sürüyor");
-      s.handNo++;
-      s.starter = after(s.starter);
-      deal(s, rng);
-      return;
-    }
-    must(!s.round, "El bitti");
-    const hand = s.hands[seat];
-    if (m.t === "cek" || m.t === "al") {
-      must(!s.drawn, "Bu tur taş aldın, şimdi bir taş at");
-      s.log = null;
-      if (m.t === "cek") hand.push(s.deck.pop()!);
-      else {
-        const pile = s.discards[before(seat)];
-        const tile = pile.at(-1);
-        must(tile !== undefined, "Alınacak taş yok");
-        const apply = usageOf(s, seat, tile);
-        must(apply, "Atılan taşı ancak hemen kullanabiliyorsan alabilirsin");
-        pile.pop();
-        apply();
-      }
-      s.drawn = true;
-      return;
-    }
-    must(s.drawn, "Önce taş çek");
-    if (m.t === "ac") {
-      must(!s.opened[seat], "Elini açtın");
-      const melds = opening(hand, s.okey, m.cift);
-      must(melds, m.cift ? "En az 5 çift gerekiyor" : "Perlerin toplamı 101 olmalı");
-      s.opened[seat] = m.cift ? "cift" : "seri";
-      lay(s, seat, melds);
-      return;
-    }
-    if (m.t === "indir") {
-      must(s.opened[seat], "Önce elini açmalısın");
-      const melds = keepOne(hand, s.opened[seat] === "cift" ? bestPairs(hand, s.okey) : bestMelds(hand, s.okey));
-      must(melds.length, "İndirilecek per yok");
-      lay(s, seat, melds);
-      return;
-    }
-    must(hand.includes(m.tile), "Bu taş elinde yok");
-    if (m.t === "isle") {
-      must(s.opened[seat], "Önce elini açmalısın");
-      must(hand.length > 1, "Son taşını atarak bitirmelisin");
-      const target = s.table[m.m];
-      const x = target && extend(target, m.tile, s.okey);
-      must(x, "Bu taş o pere işlenmez");
-      s.table[m.m] = { ...x, by: target.by };
-      s.hands[seat] = take(hand, [m.tile]);
-      return;
-    }
-    s.hands[seat] = take(hand, [m.tile]);
-    s.discards[seat].push(m.tile);
-    if (!s.hands[seat].length) return endHand(s, seat, isWild(m.tile, s.okey));
-    s.turn = after(seat);
-    s.drawn = false;
-    if (!s.deck.length) endHand(s, null, false);
+    const old = [...s.table];
+    apply(s, seat, m, rng);
+    if (m.t === "devam") return;
+    const put = s.table.flatMap((x, i) => (x === old[i] ? [] : [{ i, m: x }]));
+    s.ev?.push({ k: m.t, seat, left: s.hands[seat].length, opened: s.opened[seat], ...("tile" in m && { tile: m.tile }), ...(put.length && { put }) });
   },
   view(s, seat) {
     const melds = bestMelds(s.hands[seat], s.okey);
@@ -371,6 +433,7 @@ export const okey: GameDef<S, M, OkeyView> = {
       handNo: s.handNo,
       handCount: HANDS,
       round: s.round,
+      ev: s.ev ?? [],
       log: s.log,
     };
   },

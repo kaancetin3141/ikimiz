@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 142">
+  <defs>
+    <linearGradient id="z" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c81e4a"/><stop offset="1" stop-color="#7d0b2c"/></linearGradient>
+    <pattern id="k" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="translate(50 71) rotate(45)">
+      <path d="M0 0H14M0 0V14" stroke="#f0b429" stroke-width=".9" fill="none" opacity=".75"/>
+      <path transform="translate(7 7) rotate(-45) scale(.17) translate(-24 -25)" d="M24 42C17 36 6 28 6 18 6 11 11 7 16 7c4 0 6.500 2 8 5 1.500-3 4-5 8-5 5 0 10 4 10 11 0 10-11 18-18 24Z" fill="#ffc2cf"/>
+    </pattern>
+  </defs>
+  <rect width="100" height="142" rx="9" fill="#fffdf8"/>
+  <rect x="5" y="5" width="90" height="132" rx="6" fill="url(#z)"/>
+  <rect x="9" y="9" width="82" height="124" rx="4" fill="url(#k)" stroke="#f0b429" stroke-width="1.200"/>
+  <circle cx="50" cy="71" r="17" fill="#8f1034" stroke="#f0b429" stroke-width="1.800"/>
+  <path transform="translate(42 66) rotate(-12) scale(.4) translate(-24 -24)" d="M24 42C17 36 6 28 6 18 6 11 11 7 16 7c4 0 6.500 2 8 5 1.500-3 4-5 8-5 5 0 10 4 10 11 0 10-11 18-18 24Z" fill="#ffd9df" />
+  <path transform="translate(57 76) rotate(12) scale(.34) translate(-24 -24)" d="M24 42C17 36 6 28 6 18 6 11 11 7 16 7c4 0 6.500 2 8 5 1.500-3 4-5 8-5 5 0 10 4 10 11 0 10-11 18-18 24Z" fill="#f0b429" />
+</svg>
